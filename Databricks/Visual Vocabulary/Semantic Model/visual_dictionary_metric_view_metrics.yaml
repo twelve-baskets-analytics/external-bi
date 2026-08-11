@@ -1,0 +1,150 @@
+version: 1.1
+
+source: |-
+  WITH fact AS (
+    SELECT * FROM read_files('/Volumes/workspace_7474650817470517/default/visual_dictionary/FactSales.csv', format => 'csv', header => true, inferSchema => true)
+  ), dim_date AS (
+    SELECT * FROM read_files('/Volumes/workspace_7474650817470517/default/visual_dictionary/DimDate.csv', format => 'csv', header => true, inferSchema => true)
+  ), dim_store AS (
+    SELECT * FROM read_files('/Volumes/workspace_7474650817470517/default/visual_dictionary/DimStore.csv', format => 'csv', header => true, inferSchema => true)
+  ), dim_product AS (
+    SELECT * FROM read_files('/Volumes/workspace_7474650817470517/default/visual_dictionary/DimProduct.csv', format => 'csv', header => true, inferSchema => true)
+  ), dim_segment AS (
+    SELECT * FROM read_files('/Volumes/workspace_7474650817470517/default/visual_dictionary/DimCustomerSegment.csv', format => 'csv', header => true, inferSchema => true)
+  ), dim_channel AS (
+    SELECT * FROM read_files('/Volumes/workspace_7474650817470517/default/visual_dictionary/DimChannel.csv', format => 'csv', header => true, inferSchema => true)
+  ), dim_geo AS (
+    SELECT * FROM read_files('/Volumes/workspace_7474650817470517/default/visual_dictionary/DimGeography.csv', format => 'csv', header => true, inferSchema => true)
+  ) SELECT
+    CAST(d.Date AS DATE) AS Date,
+    d.Year,
+    CASE d.MonthNumber
+      WHEN 1 THEN 'January' WHEN 2 THEN 'February' WHEN 3 THEN 'March'
+      WHEN 4 THEN 'April' WHEN 5 THEN 'May' WHEN 6 THEN 'June'
+      WHEN 7 THEN 'July' WHEN 8 THEN 'August' WHEN 9 THEN 'September'
+      WHEN 10 THEN 'October' WHEN 11 THEN 'November' WHEN 12 THEN 'December'
+    END AS `Month Name`,
+    d.MonthNumber AS `Month Number`,
+    DATE_TRUNC('MONTH', CAST(d.Date AS DATE)) AS `Month Year`,
+    d.QuarterNumber AS `Quarter Number`,
+    s.StoreName AS `Store Name`,
+    s.City AS `Store City`,
+    s.Region AS `Store Region`,
+    g.City AS `Geo City`,
+    g.Province,
+    g.Country,
+    g.Latitude,
+    g.Longitude,
+    g.Region AS `Geo Region`,
+    g.MarketType AS `Market Type`,
+    p.Category,
+    p.SubCategory AS `Sub Category`,
+    p.ProductTier AS `Product Tier`,
+    cs.CustomerSegment AS `Customer Segment`,
+    ch.ChannelName AS Channel,
+    f.SalesID AS `Sales ID`,
+    f.Sales,
+    f.TargetSales AS `Target Sales`,
+    f.UnitsSold AS `Units Sold`,
+    f.Profit,
+    f.CustomerCount AS `Customer Count`,
+    FLOOR(f.CustomerCount / 5) * 5 AS `Customer Count Bin`
+  FROM fact f JOIN dim_date d ON f.DateKey = d.DateKey JOIN dim_store s ON f.StoreKey = s.StoreKey JOIN dim_product p ON f.ProductKey = p.ProductKey JOIN dim_segment cs ON f.CustomerSegmentKey = cs.CustomerSegmentKey JOIN dim_channel ch ON f.ChannelKey = ch.ChannelKey JOIN dim_geo g ON s.GeoKey = g.GeoKey
+
+dimensions:
+  - name: Date
+    expr: '`Date`'
+
+  - name: Year
+    expr: '`Year`'
+
+  - name: Month Name
+    expr: '`Month Name`'
+
+  - name: Month Number
+    expr: '`Month Number`'
+
+  - name: Month Year
+    expr: '`Month Year`'
+
+  - name: Quarter Number
+    expr: '`Quarter Number`'
+
+  - name: Store Name
+    expr: '`Store Name`'
+
+  - name: Store City
+    expr: '`Store City`'
+
+  - name: Store Region
+    expr: '`Store Region`'
+
+  - name: Geo City
+    expr: '`Geo City`'
+
+  - name: Province
+    expr: '`Province`'
+
+  - name: Country
+    expr: '`Country`'
+
+  - name: Latitude
+    expr: '`Latitude`'
+
+  - name: Longitude
+    expr: '`Longitude`'
+
+  - name: Geo Region
+    expr: '`Geo Region`'
+
+  - name: Market Type
+    expr: '`Market Type`'
+
+  - name: Category
+    expr: '`Category`'
+
+  - name: Sub Category
+    expr: '`Sub Category`'
+
+  - name: Product Tier
+    expr: '`Product Tier`'
+
+  - name: Customer Segment
+    expr: '`Customer Segment`'
+
+  - name: Channel
+    expr: '`Channel`'
+
+  - name: Sales ID
+    expr: '`Sales ID`'
+
+  - name: Sales
+    expr: '`Sales`'
+
+  - name: Customer Count
+    expr: '`Customer Count`'
+
+  - name: Customer Count Bin
+    expr: '`Customer Count Bin`'
+
+measures:
+  - name: Total Sales
+    expr: SUM(`Sales`)
+
+  - name: Total Target Sales
+    expr: SUM(`Target Sales`)
+
+  - name: Total Units Sold
+    expr: SUM(`Units Sold`)
+
+  - name: Total Profit
+    expr: SUM(`Profit`)
+
+  - name: Total Customer Count
+    expr: SUM(`Customer Count`)
+
+  - name: Sales Variance
+    expr: MEASURE(`Total Sales`) - MEASURE(`Total Target Sales`)
+
+  - name: Transaction Count
+    expr: COUNT(`Sales ID`)

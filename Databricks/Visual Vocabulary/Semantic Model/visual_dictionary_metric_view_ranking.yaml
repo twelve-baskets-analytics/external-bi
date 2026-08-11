@@ -1,0 +1,109 @@
+version: 1.1
+
+source: |-
+  WITH store_yearly AS (
+    SELECT
+      s.StoreName,
+      d.Year,
+      SUM(f.Sales) AS Sales,
+      SUM(f.Profit) AS Profit
+    FROM
+      read_files(
+        '/Volumes/workspace_7474650817470517/default/visual_dictionary/FactSales.csv',
+        format => 'csv',
+        header => true,
+        inferSchema => true
+      ) f
+        JOIN read_files(
+          '/Volumes/workspace_7474650817470517/default/visual_dictionary/DimDate.csv',
+          format => 'csv',
+          header => true,
+          inferSchema => true
+        ) d
+          ON f.DateKey = d.DateKey
+        JOIN read_files(
+          '/Volumes/workspace_7474650817470517/default/visual_dictionary/DimStore.csv',
+          format => 'csv',
+          header => true,
+          inferSchema => true
+        ) s
+          ON f.StoreKey = s.StoreKey
+    WHERE
+      d.Year IN (2024, 2025)
+    GROUP BY
+      s.StoreName,
+      d.Year
+  ),
+  ranked AS (
+    SELECT
+      StoreName,
+      Year,
+      Sales,
+      Profit,
+      RANK() OVER (PARTITION BY Year ORDER BY Sales DESC) AS SalesRank
+    FROM
+      store_yearly
+  ),
+  pivoted AS (
+    SELECT
+      r24.StoreName,
+      r24.Sales AS `Sales 2024`,
+      r24.Profit AS `Profit 2024`,
+      r24.SalesRank AS `Sales Rank 2024`,
+      r25.Sales AS `Sales 2025`,
+      r25.Profit AS `Profit 2025`,
+      r25.SalesRank AS `Sales Rank 2025`,
+      r24.SalesRank - r25.SalesRank AS RankChange
+    FROM
+      ranked r24
+        JOIN ranked r25
+          ON r24.StoreName = r25.StoreName
+          AND r24.Year = 2024
+          AND r25.Year = 2025
+  )
+  SELECT
+    StoreName AS `Store Name`,
+    `Sales 2024`,
+    `Profit 2024`,
+    `Sales Rank 2024`,
+    `Sales 2025`,
+    `Profit 2025`,
+    `Sales Rank 2025`,
+    CASE
+      WHEN RankChange > 0 THEN CONCAT('▲ ', CAST(RankChange AS STRING))
+      WHEN RankChange < 0 THEN CONCAT('▼ ', CAST(ABS(RankChange) AS STRING))
+      ELSE '► 0'
+    END AS `Rank Change`,
+    RankChange AS `Rank Change Value`
+  FROM
+    pivoted
+  ORDER BY
+    `Sales Rank 2025`
+
+dimensions:
+  - name: Store Name
+    expr: '`Store Name`'
+
+  - name: Sales 2024
+    expr: '`Sales 2024`'
+
+  - name: Profit 2024
+    expr: '`Profit 2024`'
+
+  - name: Sales Rank 2024
+    expr: '`Sales Rank 2024`'
+
+  - name: Sales 2025
+    expr: '`Sales 2025`'
+
+  - name: Profit 2025
+    expr: '`Profit 2025`'
+
+  - name: Sales Rank 2025
+    expr: '`Sales Rank 2025`'
+
+  - name: Rank Change
+    expr: '`Rank Change`'
+
+  - name: Rank Change Value
+    expr: '`Rank Change Value`'

@@ -1,0 +1,298 @@
+version: 1.1
+
+source: |-
+  WITH store_agg AS (
+    SELECT
+      s.StoreName,
+      SUM(f.Sales) AS TotalSales,
+      SUM(f.Profit) AS TotalProfit,
+      SUM(f.UnitsSold) AS UnitsSold,
+      SUM(f.CustomerCount) AS CustomerCount,
+      SUM(f.Sales) * 1.0 / NULLIF(SUM(f.CustomerCount), 0) AS SalesPerCustomer,
+      (SUM(f.Sales) - SUM(f.TargetSales)) * 100.0 / NULLIF(SUM(f.TargetSales), 0) AS VariancePct
+    FROM
+      read_files(
+        '/Volumes/workspace_7474650817470517/default/visual_dictionary/FactSales.csv',
+        format => 'csv',
+        header => true,
+        inferSchema => true
+      ) f
+        JOIN read_files(
+          '/Volumes/workspace_7474650817470517/default/visual_dictionary/DimStore.csv',
+          format => 'csv',
+          header => true,
+          inferSchema => true
+        ) s
+          ON f.StoreKey = s.StoreKey
+    GROUP BY
+      s.StoreName
+  ),
+  pairs AS (
+    SELECT
+      'Total Sales' AS Variable,
+      'Total Sales' AS Metric,
+      1.0 AS Correlation
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Total Sales',
+      'Total Profit',
+      CORR(TotalSales, TotalProfit)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Total Sales',
+      'Units Sold',
+      CORR(TotalSales, UnitsSold)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Total Sales',
+      'Customer Count',
+      CORR(TotalSales, CustomerCount)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Total Sales',
+      'Sales per Customer',
+      CORR(TotalSales, SalesPerCustomer)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Total Sales',
+      'Variance %',
+      CORR(TotalSales, VariancePct)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Total Profit',
+      'Total Sales',
+      CORR(TotalProfit, TotalSales)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Total Profit',
+      'Total Profit',
+      1.0
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Total Profit',
+      'Units Sold',
+      CORR(TotalProfit, UnitsSold)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Total Profit',
+      'Customer Count',
+      CORR(TotalProfit, CustomerCount)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Total Profit',
+      'Sales per Customer',
+      CORR(TotalProfit, SalesPerCustomer)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Total Profit',
+      'Variance %',
+      CORR(TotalProfit, VariancePct)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Units Sold',
+      'Total Sales',
+      CORR(UnitsSold, TotalSales)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Units Sold',
+      'Total Profit',
+      CORR(UnitsSold, TotalProfit)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Units Sold',
+      'Units Sold',
+      1.0
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Units Sold',
+      'Customer Count',
+      CORR(UnitsSold, CustomerCount)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Units Sold',
+      'Sales per Customer',
+      CORR(UnitsSold, SalesPerCustomer)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Units Sold',
+      'Variance %',
+      CORR(UnitsSold, VariancePct)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Customer Count',
+      'Total Sales',
+      CORR(CustomerCount, TotalSales)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Customer Count',
+      'Total Profit',
+      CORR(CustomerCount, TotalProfit)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Customer Count',
+      'Units Sold',
+      CORR(CustomerCount, UnitsSold)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Customer Count',
+      'Customer Count',
+      1.0
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Customer Count',
+      'Sales per Customer',
+      CORR(CustomerCount, SalesPerCustomer)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Customer Count',
+      'Variance %',
+      CORR(CustomerCount, VariancePct)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Sales per Customer',
+      'Total Sales',
+      CORR(SalesPerCustomer, TotalSales)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Sales per Customer',
+      'Total Profit',
+      CORR(SalesPerCustomer, TotalProfit)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Sales per Customer',
+      'Units Sold',
+      CORR(SalesPerCustomer, UnitsSold)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Sales per Customer',
+      'Customer Count',
+      CORR(SalesPerCustomer, CustomerCount)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Sales per Customer',
+      'Sales per Customer',
+      1.0
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Sales per Customer',
+      'Variance %',
+      CORR(SalesPerCustomer, VariancePct)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Variance %',
+      'Total Sales',
+      CORR(VariancePct, TotalSales)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Variance %',
+      'Total Profit',
+      CORR(VariancePct, TotalProfit)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Variance %',
+      'Units Sold',
+      CORR(VariancePct, UnitsSold)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Variance %',
+      'Customer Count',
+      CORR(VariancePct, CustomerCount)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Variance %',
+      'Sales per Customer',
+      CORR(VariancePct, SalesPerCustomer)
+    FROM
+      store_agg
+    UNION ALL
+    SELECT
+      'Variance %',
+      'Variance %',
+      1.0
+    FROM
+      store_agg
+  )
+  SELECT
+    Variable,
+    Metric,
+    ROUND(Correlation, 2) AS Correlation
+  FROM
+    pairs
+
+dimensions:
+  - name: Variable
+    expr: '`Variable`'
+
+  - name: Metric
+    expr: '`Metric`'
+
+  - name: Correlation
+    expr: '`Correlation`'

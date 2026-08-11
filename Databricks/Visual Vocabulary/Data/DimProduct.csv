@@ -1,0 +1,9 @@
+ProductKey,Category,SubCategory,ProductTier,TargetMultiplier
+1,Electronics,Laptops,Premium,0.88
+2,Electronics,Phones,Core,1.16
+3,Electronics,Tablets,Core,0.97
+4,Appliances,Refrigerators,Premium,0.92
+5,Appliances,Washers,Core,1.14
+6,Furniture,Chairs,Value,1.22
+7,Furniture,Tables,Value,0.9
+8,Accessories,Headphones,Value,1.18

@@ -1,0 +1,17 @@
+GeoKey,Region,Country,Province,City,Latitude,Longitude,MarketType
+101,North,Philippines,Metro Manila,Manila,14.5995,120.9842,Capital / High Demand
+102,North,Philippines,Metro Manila,Quezon City,14.676,121.0437,Capital / High Demand
+103,North,Philippines,Cavite,Dasmarinas,14.3294,120.9367,Urban Growth
+104,North,Philippines,Pampanga,Angeles City,15.145,120.5887,Emerging Growth
+201,South,Philippines,Cebu,Cebu City,10.3157,123.8854,High Growth
+202,South,Philippines,Negros Occidental,Bacolod,10.6765,122.9509,Stable Demand
+203,South,Philippines,Iloilo,Iloilo City,10.7202,122.5621,High Growth
+204,South,Philippines,Palawan,Puerto Princesa,9.7392,118.7353,Seasonal Tourism
+301,East,Philippines,Davao del Sur,Davao City,7.1907,125.4553,Recovery Market
+302,East,Philippines,Misamis Oriental,Cagayan de Oro,8.4542,124.6319,Emerging Demand
+303,East,Philippines,South Cotabato,General Santos,6.1164,125.1716,Developing Market
+304,East,Philippines,Agusan del Norte,Butuan,8.9475,125.5406,Developing Market
+401,West,Philippines,Bataan,Balanga,14.676,120.5365,Industrial
+402,West,Philippines,Zambales,Olongapo,14.8386,120.2842,Port / Seasonal
+403,West,Philippines,La Union,San Fernando,16.6159,120.3166,Seasonal Tourism
+404,West,Philippines,Pangasinan,Dagupan,16.0431,120.3333,Seasonal Demand

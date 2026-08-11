@@ -1,0 +1,4056 @@
+{
+  "datasets": [
+    {
+      "name": "viz_metrics",
+      "displayName": "Visual Dictionary Metrics",
+      "config": {
+        "version": "1.1",
+        "source": "WITH fact AS (\r\n  SELECT * FROM read_files('/Workspace/Users/chatty@twelvebaskets.com.ph/Visual Dictionary Data/FactSales.csv', format => 'csv', header => true, inferSchema => true)\r\n), dim_date AS (\r\n  SELECT * FROM read_files('/Workspace/Users/chatty@twelvebaskets.com.ph/Visual Dictionary Data/DimDate.csv', format => 'csv', header => true, inferSchema => true)\r\n), dim_store AS (\r\n  SELECT * FROM read_files('/Workspace/Users/chatty@twelvebaskets.com.ph/Visual Dictionary Data/DimStore.csv', format => 'csv', header => true, inferSchema => true)\r\n), dim_product AS (\r\n  SELECT * FROM read_files('/Workspace/Users/chatty@twelvebaskets.com.ph/Visual Dictionary Data/DimProduct.csv', format => 'csv', header => true, inferSchema => true)\r\n), dim_segment AS (\r\n  SELECT * FROM read_files('/Workspace/Users/chatty@twelvebaskets.com.ph/Visual Dictionary Data/DimCustomerSegment.csv', format => 'csv', header => true, inferSchema => true)\r\n), dim_channel AS (\r\n  SELECT * FROM read_files('/Workspace/Users/chatty@twelvebaskets.com.ph/Visual Dictionary Data/DimChannel.csv', format => 'csv', header => true, inferSchema => true)\r\n), dim_geo AS (\r\n  SELECT * FROM read_files('/Workspace/Users/chatty@twelvebaskets.com.ph/Visual Dictionary Data/DimGeography.csv', format => 'csv', header => true, inferSchema => true)\r\n) SELECT\r\n  CAST(d.Date AS DATE) AS Date,\r\n  d.Year,\r\n  CASE d.MonthNumber\r\n    WHEN 1 THEN 'January' WHEN 2 THEN 'February' WHEN 3 THEN 'March'\r\n    WHEN 4 THEN 'April' WHEN 5 THEN 'May' WHEN 6 THEN 'June'\r\n    WHEN 7 THEN 'July' WHEN 8 THEN 'August' WHEN 9 THEN 'September'\r\n    WHEN 10 THEN 'October' WHEN 11 THEN 'November' WHEN 12 THEN 'December'\r\n  END AS `Month Name`,\r\n  d.MonthNumber AS `Month Number`,\r\n  DATE_TRUNC('MONTH', CAST(d.Date AS DATE)) AS `Month Year`,\r\n  d.QuarterNumber AS `Quarter Number`,\r\n  s.StoreName AS `Store Name`,\r\n  s.City AS `Store City`,\r\n  s.Region AS `Store Region`,\r\n  g.City AS `Geo City`,\r\n  g.Province,\r\n  g.Country,\r\n  g.Latitude,\r\n  g.Longitude,\r\n  g.Region AS `Geo Region`,\r\n  g.MarketType AS `Market Type`,\r\n  p.Category,\r\n  p.SubCategory AS `Sub Category`,\r\n  p.ProductTier AS `Product Tier`,\r\n  cs.CustomerSegment AS `Customer Segment`,\r\n  ch.ChannelName AS Channel,\r\n  f.SalesID AS `Sales ID`,\r\n  f.Sales,\r\n  f.TargetSales AS `Target Sales`,\r\n  f.UnitsSold AS `Units Sold`,\r\n  f.Profit,\r\n  f.CustomerCount AS `Customer Count`,\r\n  FLOOR(f.CustomerCount / 5) * 5 AS `Customer Count Bin`\r\nFROM fact f JOIN dim_date d ON f.DateKey = d.DateKey JOIN dim_store s ON f.StoreKey = s.StoreKey JOIN dim_product p ON f.ProductKey = p.ProductKey JOIN dim_segment cs ON f.CustomerSegmentKey = cs.CustomerSegmentKey JOIN dim_channel ch ON f.ChannelKey = ch.ChannelKey JOIN dim_geo g ON s.GeoKey = g.GeoKey\r\n",
+        "dimensions": [
+          {
+            "name": "Date",
+            "expr": "`Date`"
+          },
+          {
+            "name": "Year",
+            "expr": "`Year`"
+          },
+          {
+            "name": "Month Name",
+            "expr": "`Month Name`"
+          },
+          {
+            "name": "Month Number",
+            "expr": "`Month Number`"
+          },
+          {
+            "name": "Month Year",
+            "expr": "`Month Year`"
+          },
+          {
+            "name": "Quarter Number",
+            "expr": "`Quarter Number`"
+          },
+          {
+            "name": "Store Name",
+            "expr": "`Store Name`"
+          },
+          {
+            "name": "Store City",
+            "expr": "`Store City`"
+          },
+          {
+            "name": "Store Region",
+            "expr": "`Store Region`"
+          },
+          {
+            "name": "Geo City",
+            "expr": "`Geo City`"
+          },
+          {
+            "name": "Province",
+            "expr": "`Province`"
+          },
+          {
+            "name": "Country",
+            "expr": "`Country`"
+          },
+          {
+            "name": "Latitude",
+            "expr": "`Latitude`"
+          },
+          {
+            "name": "Longitude",
+            "expr": "`Longitude`"
+          },
+          {
+            "name": "Geo Region",
+            "expr": "`Geo Region`"
+          },
+          {
+            "name": "Market Type",
+            "expr": "`Market Type`"
+          },
+          {
+            "name": "Category",
+            "expr": "`Category`"
+          },
+          {
+            "name": "Sub Category",
+            "expr": "`Sub Category`"
+          },
+          {
+            "name": "Product Tier",
+            "expr": "`Product Tier`"
+          },
+          {
+            "name": "Customer Segment",
+            "expr": "`Customer Segment`"
+          },
+          {
+            "name": "Channel",
+            "expr": "`Channel`"
+          },
+          {
+            "name": "Sales ID",
+            "expr": "`Sales ID`"
+          },
+          {
+            "name": "Sales",
+            "expr": "`Sales`"
+          },
+          {
+            "name": "Customer Count",
+            "expr": "`Customer Count`"
+          },
+          {
+            "name": "Customer Count Bin",
+            "expr": "`Customer Count Bin`"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Total Sales",
+            "expr": "SUM(`Sales`)"
+          },
+          {
+            "name": "Total Target Sales",
+            "expr": "SUM(`Target Sales`)"
+          },
+          {
+            "name": "Total Units Sold",
+            "expr": "SUM(`Units Sold`)"
+          },
+          {
+            "name": "Total Profit",
+            "expr": "SUM(`Profit`)"
+          },
+          {
+            "name": "Total Customer Count",
+            "expr": "SUM(`Customer Count`)"
+          },
+          {
+            "name": "Sales Variance",
+            "expr": "MEASURE(`Total Sales`) - MEASURE(`Total Target Sales`)"
+          },
+          {
+            "name": "Transaction Count",
+            "expr": "COUNT(`Sales ID`)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "box_plot_data",
+      "displayName": "Box Plot Data",
+      "queryLines": [
+        "SELECT\n",
+        "  c.ChannelName AS Channel,\n",
+        "  f.Sales\n",
+        "FROM\n",
+        "  read_files(\n",
+        "    '/Workspace/Users/chatty@twelvebaskets.com.ph/Visual Dictionary Data/FactSales.csv',\n",
+        "    format => 'csv',\n",
+        "    header => true,\n",
+        "    inferSchema => true\n",
+        "  ) f\n",
+        "    JOIN read_files(\n",
+        "      '/Workspace/Users/chatty@twelvebaskets.com.ph/Visual Dictionary Data/DimChannel.csv',\n",
+        "      format => 'csv',\n",
+        "      header => true,\n",
+        "      inferSchema => true\n",
+        "    ) c\n",
+        "      ON f.ChannelKey = c.ChannelKey"
+      ]
+    },
+    {
+      "name": "ranking_comparison",
+      "displayName": "Ranking Comparison",
+      "queryLines": [
+        "WITH store_yearly AS (\n",
+        "  SELECT\n",
+        "    s.StoreName,\n",
+        "    d.Year,\n",
+        "    SUM(f.Sales) AS Sales,\n",
+        "    SUM(f.Profit) AS Profit\n",
+        "  FROM\n",
+        "    read_files(\n",
+        "      '/Workspace/Users/chatty@twelvebaskets.com.ph/Visual Dictionary Data/FactSales.csv',\n",
+        "      format => 'csv',\n",
+        "      header => true,\n",
+        "      inferSchema => true\n",
+        "    ) f\n",
+        "      JOIN read_files(\n",
+        "        '/Workspace/Users/chatty@twelvebaskets.com.ph/Visual Dictionary Data/DimDate.csv',\n",
+        "        format => 'csv',\n",
+        "        header => true,\n",
+        "        inferSchema => true\n",
+        "      ) d\n",
+        "        ON f.DateKey = d.DateKey\n",
+        "      JOIN read_files(\n",
+        "        '/Workspace/Users/chatty@twelvebaskets.com.ph/Visual Dictionary Data/DimStore.csv',\n",
+        "        format => 'csv',\n",
+        "        header => true,\n",
+        "        inferSchema => true\n",
+        "      ) s\n",
+        "        ON f.StoreKey = s.StoreKey\n",
+        "  WHERE\n",
+        "    d.Year IN (2024, 2025)\n",
+        "  GROUP BY\n",
+        "    s.StoreName,\n",
+        "    d.Year\n",
+        "),\n",
+        "ranked AS (\n",
+        "  SELECT\n",
+        "    StoreName,\n",
+        "    Year,\n",
+        "    Sales,\n",
+        "    Profit,\n",
+        "    RANK() OVER (PARTITION BY Year ORDER BY Sales DESC) AS SalesRank\n",
+        "  FROM\n",
+        "    store_yearly\n",
+        "),\n",
+        "pivoted AS (\n",
+        "  SELECT\n",
+        "    r24.StoreName,\n",
+        "    r24.Sales AS `Sales 2024`,\n",
+        "    r24.Profit AS `Profit 2024`,\n",
+        "    r24.SalesRank AS `Sales Rank 2024`,\n",
+        "    r25.Sales AS `Sales 2025`,\n",
+        "    r25.Profit AS `Profit 2025`,\n",
+        "    r25.SalesRank AS `Sales Rank 2025`,\n",
+        "    r24.SalesRank - r25.SalesRank AS RankChange\n",
+        "  FROM\n",
+        "    ranked r24\n",
+        "      JOIN ranked r25\n",
+        "        ON r24.StoreName = r25.StoreName\n",
+        "        AND r24.Year = 2024\n",
+        "        AND r25.Year = 2025\n",
+        ")\n",
+        "SELECT\n",
+        "  StoreName AS `Store Name`,\n",
+        "  `Sales 2024`,\n",
+        "  `Profit 2024`,\n",
+        "  `Sales Rank 2024`,\n",
+        "  `Sales 2025`,\n",
+        "  `Profit 2025`,\n",
+        "  `Sales Rank 2025`,\n",
+        "  CASE\n",
+        "    WHEN RankChange > 0 THEN CONCAT('▲ ', CAST(RankChange AS STRING))\n",
+        "    WHEN RankChange < 0 THEN CONCAT('▼ ', CAST(ABS(RankChange) AS STRING))\n",
+        "    ELSE '► 0'\n",
+        "  END AS `Rank Change`,\n",
+        "  RankChange AS `Rank Change Value`\n",
+        "FROM\n",
+        "  pivoted\n",
+        "ORDER BY\n",
+        "  `Sales Rank 2025`"
+      ]
+    },
+    {
+      "name": "correlation_matrix",
+      "displayName": "Correlation Matrix",
+      "queryLines": [
+        "WITH store_agg AS (\n",
+        "  SELECT\n",
+        "    s.StoreName,\n",
+        "    SUM(f.Sales) AS TotalSales,\n",
+        "    SUM(f.Profit) AS TotalProfit,\n",
+        "    SUM(f.UnitsSold) AS UnitsSold,\n",
+        "    SUM(f.CustomerCount) AS CustomerCount,\n",
+        "    SUM(f.Sales) * 1.0 / NULLIF(SUM(f.CustomerCount), 0) AS SalesPerCustomer,\n",
+        "    (SUM(f.Sales) - SUM(f.TargetSales)) * 100.0 / NULLIF(SUM(f.TargetSales), 0) AS VariancePct\n",
+        "  FROM\n",
+        "    read_files(\n",
+        "      '/Workspace/Users/chatty@twelvebaskets.com.ph/Visual Dictionary Data/FactSales.csv',\n",
+        "      format => 'csv',\n",
+        "      header => true,\n",
+        "      inferSchema => true\n",
+        "    ) f\n",
+        "      JOIN read_files(\n",
+        "        '/Workspace/Users/chatty@twelvebaskets.com.ph/Visual Dictionary Data/DimStore.csv',\n",
+        "        format => 'csv',\n",
+        "        header => true,\n",
+        "        inferSchema => true\n",
+        "      ) s\n",
+        "        ON f.StoreKey = s.StoreKey\n",
+        "  GROUP BY\n",
+        "    s.StoreName\n",
+        "),\n",
+        "pairs AS (\n",
+        "  SELECT\n",
+        "    'Total Sales' AS Variable,\n",
+        "    'Total Sales' AS Metric,\n",
+        "    1.0 AS Correlation\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Total Sales',\n",
+        "    'Total Profit',\n",
+        "    CORR(TotalSales, TotalProfit)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Total Sales',\n",
+        "    'Units Sold',\n",
+        "    CORR(TotalSales, UnitsSold)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Total Sales',\n",
+        "    'Customer Count',\n",
+        "    CORR(TotalSales, CustomerCount)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Total Sales',\n",
+        "    'Sales per Customer',\n",
+        "    CORR(TotalSales, SalesPerCustomer)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Total Sales',\n",
+        "    'Variance %',\n",
+        "    CORR(TotalSales, VariancePct)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Total Profit',\n",
+        "    'Total Sales',\n",
+        "    CORR(TotalProfit, TotalSales)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Total Profit',\n",
+        "    'Total Profit',\n",
+        "    1.0\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Total Profit',\n",
+        "    'Units Sold',\n",
+        "    CORR(TotalProfit, UnitsSold)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Total Profit',\n",
+        "    'Customer Count',\n",
+        "    CORR(TotalProfit, CustomerCount)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Total Profit',\n",
+        "    'Sales per Customer',\n",
+        "    CORR(TotalProfit, SalesPerCustomer)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Total Profit',\n",
+        "    'Variance %',\n",
+        "    CORR(TotalProfit, VariancePct)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Units Sold',\n",
+        "    'Total Sales',\n",
+        "    CORR(UnitsSold, TotalSales)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Units Sold',\n",
+        "    'Total Profit',\n",
+        "    CORR(UnitsSold, TotalProfit)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Units Sold',\n",
+        "    'Units Sold',\n",
+        "    1.0\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Units Sold',\n",
+        "    'Customer Count',\n",
+        "    CORR(UnitsSold, CustomerCount)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Units Sold',\n",
+        "    'Sales per Customer',\n",
+        "    CORR(UnitsSold, SalesPerCustomer)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Units Sold',\n",
+        "    'Variance %',\n",
+        "    CORR(UnitsSold, VariancePct)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Customer Count',\n",
+        "    'Total Sales',\n",
+        "    CORR(CustomerCount, TotalSales)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Customer Count',\n",
+        "    'Total Profit',\n",
+        "    CORR(CustomerCount, TotalProfit)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Customer Count',\n",
+        "    'Units Sold',\n",
+        "    CORR(CustomerCount, UnitsSold)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Customer Count',\n",
+        "    'Customer Count',\n",
+        "    1.0\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Customer Count',\n",
+        "    'Sales per Customer',\n",
+        "    CORR(CustomerCount, SalesPerCustomer)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Customer Count',\n",
+        "    'Variance %',\n",
+        "    CORR(CustomerCount, VariancePct)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Sales per Customer',\n",
+        "    'Total Sales',\n",
+        "    CORR(SalesPerCustomer, TotalSales)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Sales per Customer',\n",
+        "    'Total Profit',\n",
+        "    CORR(SalesPerCustomer, TotalProfit)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Sales per Customer',\n",
+        "    'Units Sold',\n",
+        "    CORR(SalesPerCustomer, UnitsSold)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Sales per Customer',\n",
+        "    'Customer Count',\n",
+        "    CORR(SalesPerCustomer, CustomerCount)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Sales per Customer',\n",
+        "    'Sales per Customer',\n",
+        "    1.0\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Sales per Customer',\n",
+        "    'Variance %',\n",
+        "    CORR(SalesPerCustomer, VariancePct)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Variance %',\n",
+        "    'Total Sales',\n",
+        "    CORR(VariancePct, TotalSales)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Variance %',\n",
+        "    'Total Profit',\n",
+        "    CORR(VariancePct, TotalProfit)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Variance %',\n",
+        "    'Units Sold',\n",
+        "    CORR(VariancePct, UnitsSold)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Variance %',\n",
+        "    'Customer Count',\n",
+        "    CORR(VariancePct, CustomerCount)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Variance %',\n",
+        "    'Sales per Customer',\n",
+        "    CORR(VariancePct, SalesPerCustomer)\n",
+        "  FROM\n",
+        "    store_agg\n",
+        "  UNION ALL\n",
+        "  SELECT\n",
+        "    'Variance %',\n",
+        "    'Variance %',\n",
+        "    1.0\n",
+        "  FROM\n",
+        "    store_agg\n",
+        ")\n",
+        "SELECT\n",
+        "  Variable,\n",
+        "  Metric,\n",
+        "  ROUND(Correlation, 2) AS Correlation\n",
+        "FROM\n",
+        "  pairs"
+      ]
+    },
+    {
+      "name": "control_chart_data",
+      "displayName": "Control Chart Data",
+      "queryLines": [
+        "WITH city_avg AS (\n",
+        "  SELECT\n",
+        "    s.City AS City,\n",
+        "    AVG(f.Sales) AS AvgSales\n",
+        "  FROM\n",
+        "    read_files(\n",
+        "      '/Workspace/Users/chatty@twelvebaskets.com.ph/Visual Dictionary Data/FactSales.csv',\n",
+        "      format => 'csv',\n",
+        "      header => true,\n",
+        "      inferSchema => true\n",
+        "    ) f\n",
+        "      JOIN read_files(\n",
+        "        '/Workspace/Users/chatty@twelvebaskets.com.ph/Visual Dictionary Data/DimStore.csv',\n",
+        "        format => 'csv',\n",
+        "        header => true,\n",
+        "        inferSchema => true\n",
+        "      ) s\n",
+        "        ON f.StoreKey = s.StoreKey\n",
+        "  GROUP BY\n",
+        "    s.City\n",
+        "),\n",
+        "stats AS (\n",
+        "  SELECT\n",
+        "    AVG(AvgSales) AS mean_val,\n",
+        "    STDDEV(AvgSales) AS sd_val\n",
+        "  FROM\n",
+        "    city_avg\n",
+        ")\n",
+        "SELECT\n",
+        "  c.City,\n",
+        "  c.AvgSales,\n",
+        "  s.mean_val,\n",
+        "  s.mean_val + 2 * s.sd_val AS upper_limit,\n",
+        "  s.mean_val - 2 * s.sd_val AS lower_limit\n",
+        "FROM\n",
+        "  city_avg c CROSS JOIN stats s\n",
+        "ORDER BY\n",
+        "  c.City"
+      ]
+    },
+    {
+      "name": "pivot_pct",
+      "displayName": "Pivot Percentage Data",
+      "queryLines": [
+        "SELECT\n",
+        "  ch.ChannelName AS Channel,\n",
+        "  cs.CustomerSegment AS `Customer Segment`,\n",
+        "  p.Category,\n",
+        "  SUM(f.Sales) * 1.0 / SUM(SUM(f.Sales)) OVER () AS `Sales Pct`\n",
+        "FROM\n",
+        "  read_files(\n",
+        "    '/Workspace/Users/chatty@twelvebaskets.com.ph/Visual Dictionary Data/FactSales.csv',\n",
+        "    format => 'csv',\n",
+        "    header => true,\n",
+        "    inferSchema => true\n",
+        "  ) f\n",
+        "    JOIN read_files(\n",
+        "      '/Workspace/Users/chatty@twelvebaskets.com.ph/Visual Dictionary Data/DimChannel.csv',\n",
+        "      format => 'csv',\n",
+        "      header => true,\n",
+        "      inferSchema => true\n",
+        "    ) ch\n",
+        "      ON f.ChannelKey = ch.ChannelKey\n",
+        "    JOIN read_files(\n",
+        "      '/Workspace/Users/chatty@twelvebaskets.com.ph/Visual Dictionary Data/DimCustomerSegment.csv',\n",
+        "      format => 'csv',\n",
+        "      header => true,\n",
+        "      inferSchema => true\n",
+        "    ) cs\n",
+        "      ON f.CustomerSegmentKey = cs.CustomerSegmentKey\n",
+        "    JOIN read_files(\n",
+        "      '/Workspace/Users/chatty@twelvebaskets.com.ph/Visual Dictionary Data/DimProduct.csv',\n",
+        "      format => 'csv',\n",
+        "      header => true,\n",
+        "      inferSchema => true\n",
+        "    ) p\n",
+        "      ON f.ProductKey = p.ProductKey\n",
+        "GROUP BY\n",
+        "  ch.ChannelName,\n",
+        "  cs.CustomerSegment,\n",
+        "  p.Category\n",
+        "ORDER BY\n",
+        "  ch.ChannelName,\n",
+        "  cs.CustomerSegment,\n",
+        "  p.Category"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "home",
+      "displayName": "Home",
+      "layout": [
+        {
+          "widget": {
+            "name": "main_title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Databricks Visual Vocabulary\n",
+                "\n",
+                "### Selecting the Right Chart for the Right Insight"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "intro_text",
+            "multilineTextboxSpec": {
+              "lines": [
+                "**Power BI Visual Vocabulary** is a practical guide that helps users select the most appropriate visualization based on the business question they want to answer. Choosing the right visual enhances **data storytelling**, supports **better decision-making**, and communicates insights more effectively.\n",
+                "\n",
+                "This guide presents commonly used **Power BI visualizations**, along with their recommended **use cases, field setup**, and **design considerations** to help users create clear, informative, and meaningful reports.\n",
+                "\n",
+                "Before creating a visualization, ask yourself:\n",
+                "\n",
+                "📈 Has something changed over time?\n",
+                "\n",
+                "🟠 How is a total divided into its parts?\n",
+                "\n",
+                "📊 Are two or more variables related?\n",
+                "\n",
+                "🏆 Which items rank highest or lowest?\n",
+                "\n",
+                "📊 How are the values distributed?\n",
+                "\n",
+                "🌍 Where is the data located or concentrated?\n",
+                "\n",
+                "Your answer will help determine the most appropriate visualization for your analysis."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "analysis_types_heading",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Analysis Types\n",
+                "\n",
+                "*Select one of the categories below to explore recommended Power BI visualizations, their **best use cases, field setup,** and **design considerations**.*"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "card_change_time",
+            "multilineTextboxSpec": {
+              "lines": [
+                "### <a href=\"https://dbc-2d6764f6-e6b3.cloud.databricks.com/sql/dashboardsv3/01f16f983da91eb9afc1c08d86c85f8d/pages/5cace351?o=7474650817470517\" target=\"_self\">📈 Change over Time</a>\n",
+                "\n",
+                "Analyze trends, seasonality, and performance across time periods."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "card_part_whole",
+            "multilineTextboxSpec": {
+              "lines": [
+                "### [🟠 Part-to-Whole](https://dbc-2d6764f6-e6b3.cloud.databricks.com/sql/dashboardsv3/01f16f983da91eb9afc1c08d86c85f8d/pages/part_to_whole?o=7474650817470517)\n",
+                "\n",
+                "Understand how individual categories contribute to an overall total."
+              ]
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 10,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "card_correlation",
+            "multilineTextboxSpec": {
+              "lines": [
+                "### <a href=\"https://dbc-2d6764f6-e6b3.cloud.databricks.com/sql/dashboardsv3/01f16f983da91eb9afc1c08d86c85f8d/pages/correlation?o=7474650817470517\" target=\"_self\">📊 Correlation</a>\n",
+                "\n",
+                "Identify relationships, patterns, and associations between two or more measures."
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 10,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "card_ranking",
+            "multilineTextboxSpec": {
+              "lines": [
+                "### <a href=\"https://dbc-2d6764f6-e6b3.cloud.databricks.com/dashboardsv3/01f16f983da91eb9afc1c08d86c85f8d/published/pages/ranking?o=7474650817470517\" target=\"_self\">🏆 Ranking</a>\n",
+                "\n",
+                "Compare items based on their relative position and performance."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "card_spatial",
+            "multilineTextboxSpec": {
+              "lines": [
+                "### <a href=\"https://dbc-2d6764f6-e6b3.cloud.databricks.com/sql/dashboardsv3/01f16f983da91eb9afc1c08d86c85f8d/pages/spatial?o=7474650817470517\" target=\"_self\">🌍 Spatial</a>\n",
+                "\n",
+                "Explore geographic distribution, concentration, and regional performance."
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 13,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "card_distribution",
+            "multilineTextboxSpec": {
+              "lines": [
+                "### [📊 Distribution](https://dbc-2d6764f6-e6b3.cloud.databricks.com/sql/dashboardsv3/01f16f983da91eb9afc1c08d86c85f8d/pages/distribution?o=7474650817470517)\n",
+                "\n",
+                "Understand the distribution, spread, variability, and concentration of values while identifying outliers."
+              ]
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 13,
+            "width": 4,
+            "height": 3
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "5cace351",
+      "displayName": "Change over Time",
+      "layout": [
+        {
+          "widget": {
+            "name": "header_basic",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Basic Time-series\n",
+                "\n",
+                "These graphs are best used for tracking one category, metric, or KPI. Ideal for tracking a metric when there is no need to also track a separate target metric."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "line_sales",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "viz_metrics",
+                  "fields": [
+                    {
+                      "name": "Month Name",
+                      "expression": "`Month Name`"
+                    },
+                    {
+                      "name": "measure(Total Sales)",
+                      "expression": "MEASURE(`Total Sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Monthly KPI Trend"
+              },
+              "mark": {
+                "colors": [
+                  "#1F2D5D"
+                ]
+              },
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "Month Name",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "January",
+                        "February",
+                        "March",
+                        "April",
+                        "May",
+                        "June",
+                        "July",
+                        "August",
+                        "September",
+                        "October",
+                        "November",
+                        "December"
+                      ]
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(Total Sales)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": false
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 8,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "line_desc",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## **Line Chart**\n",
+                "\n",
+                "Best for: Tracing trends, peaks, and valleys.\n",
+                "\n",
+                "Considerations:\n",
+                "\n",
+                "* May conceal/reveal gaps if x-axis data is not continuous\n",
+                "* Scale is important to properly highlight changes between data points\n",
+                "\n",
+                "---\n",
+                "\n",
+                "**📖 How to Read This Visual**\n",
+                "\n",
+                "* Read from left to right to follow changes over time\n",
+                "* The X-axis represents time, the Y-axis the measured value\n",
+                "* Each point represents one period\n",
+                "* Look for trends, peaks, valleys, and sudden changes\n",
+                "\n",
+                "💡 Tip: Focus on the overall trend rather than small fluctuations between individual data points."
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 4,
+            "width": 4,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "area_profit",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "viz_metrics",
+                  "fields": [
+                    {
+                      "name": "Month Name",
+                      "expression": "`Month Name`"
+                    },
+                    {
+                      "name": "measure(Total Profit)",
+                      "expression": "MEASURE(`Total Profit`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Monthly KPI Trend"
+              },
+              "mark": {
+                "colors": [
+                  "#BAE5EB"
+                ]
+              },
+              "widgetType": "area",
+              "encodings": {
+                "x": {
+                  "fieldName": "Month Name",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "January",
+                        "February",
+                        "March",
+                        "April",
+                        "May",
+                        "June",
+                        "July",
+                        "August",
+                        "September",
+                        "October",
+                        "November",
+                        "December"
+                      ]
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(Total Profit)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": false
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "area_desc",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## **Area Chart**\n",
+                "\n",
+                "Best for: Breaking down a total over time.\n",
+                "\n",
+                "Considerations:\n",
+                "\n",
+                "* May conceal/reveal gaps if x-axis data is not continuous\n",
+                "* Color can indicate health of total (e.g. if YTD is within range of target)\n",
+                "\n",
+                "---\n",
+                "\n",
+                "**📖 How to Read This Visual**\n",
+                "\n",
+                "* Read from left to right\n",
+                "* The shaded area emphasizes the magnitude of the values\n",
+                "* Larger filled areas indicate higher totals\n",
+                "* Compare how the area grows or shrinks over time\n",
+                "\n",
+                "💡 Tip: Use this chart to emphasize changes in total volume over time instead of exact values."
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 11,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "col_desc",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## **Column Chart**\n",
+                "\n",
+                "Best for: Tracking discrete totals over time.\n",
+                "\n",
+                "Considerations:\n",
+                "\n",
+                "* Bar color can be individually changed to reflect actual vs. target\n",
+                "* Works better within a reasonable x-axis scale (e.g. 12 months vs 365 days)\n",
+                "\n",
+                "---\n",
+                "\n",
+                "**📖 How to Read This Visual**\n",
+                "\n",
+                "* Compare the height of each column\n",
+                "* Taller columns represent larger values\n",
+                "* Read columns chronologically from left to right\n",
+                "* Identify spikes, drops, and consistent patterns\n",
+                "\n",
+                "💡 Tip: Compare column heights to quickly identify periods with the highest and lowest values."
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 17,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "col_target",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "viz_metrics",
+                  "fields": [
+                    {
+                      "name": "Month Name",
+                      "expression": "`Month Name`"
+                    },
+                    {
+                      "name": "measure(Total Target Sales)",
+                      "expression": "MEASURE(`Total Target Sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Monthly Target KPI"
+              },
+              "mark": {
+                "colors": [
+                  "#1F2D5D"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "Month Name",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "January",
+                        "February",
+                        "March",
+                        "April",
+                        "May",
+                        "June",
+                        "July",
+                        "August",
+                        "September",
+                        "October",
+                        "November",
+                        "December"
+                      ]
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(Total Target Sales)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 17,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "header_cat",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Categorical Time-series\n",
+                "\n",
+                "These graphs divides a total metric by sub-categories (region, products, class, etc.). A large volume of categories will lead to more colors and less clarity at a glance."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 37,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "stacked_area",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "viz_metrics",
+                  "fields": [
+                    {
+                      "name": "Category",
+                      "expression": "`Category`"
+                    },
+                    {
+                      "name": "Month Year",
+                      "expression": "`Month Year`"
+                    },
+                    {
+                      "name": "measure(Total Sales)",
+                      "expression": "MEASURE(`Total Sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Category KPI Trend Over Time"
+              },
+              "mark": {
+                "colors": [
+                  "#1F2D5D",
+                  "#25BCCC",
+                  "#A1CC39",
+                  "#BAE5EB"
+                ],
+                "layout": "stack"
+              },
+              "widgetType": "area",
+              "encodings": {
+                "x": {
+                  "fieldName": "Month Year",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(Total Sales)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "Category",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": false
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 39,
+            "width": 8,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "stacked_area_desc",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Stacked Area Chart\n",
+                "\n",
+                "**Best for:** Showing the overall trend while highlighting the contribution of each sub-category over time.\n",
+                "\n",
+                "**Considerations:**\n",
+                "* Y-axis is a running total of the sub-categories.\n",
+                "* Absolute values per sub-category are seen in the tooltip.\n",
+                "\n",
+                "---\n",
+                "\n",
+                "**📖 How to Read This Visual**\n",
+                "* The total height represents the combined value of all categories\n",
+                "* Each colored band shows one category's contribution\n",
+                "* Widening bands = growing share; narrowing = shrinking share\n",
+                "* Read left to right to track composition changes over time\n",
+                "\n",
+                "💡 Tip: Focus on the width of each band rather than its vertical position."
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 39,
+            "width": 4,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "stacked_col",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "viz_metrics",
+                  "fields": [
+                    {
+                      "name": "Store Region",
+                      "expression": "`Store Region`"
+                    },
+                    {
+                      "name": "Month Year",
+                      "expression": "`Month Year`"
+                    },
+                    {
+                      "name": "measure(Total Sales)",
+                      "expression": "MEASURE(`Total Sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Monthly Regional KPI Contribution"
+              },
+              "mark": {
+                "colors": [
+                  "#1F2D5D",
+                  "#25BCCC",
+                  "#A1CC39",
+                  "#BAE5EB",
+                  "#4A6FA5"
+                ],
+                "layout": "stack"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "Month Year",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(Total Sales)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "Store Region",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "natural-order-reversed"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 46,
+            "width": 8,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "stacked_col_desc",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Stacked Column Chart\n",
+                "\n",
+                "**Best for:** Seeing the discrete contributions of a sub-category over time.\n",
+                "\n",
+                "**Considerations:**\n",
+                "* Depending on size and scale, some values may not be seen.\n",
+                "* Categories maintain a defined sort order (not sorted by value).\n",
+                "\n",
+                "---\n",
+                "\n",
+                "**📖 How to Read This Visual**\n",
+                "* The full column height = the total for that period\n",
+                "* Each colored segment = one sub-category's contribution\n",
+                "* Compare total heights across periods to see overall growth\n",
+                "* Compare same-colored segments across columns to track a category\n",
+                "\n",
+                "💡 Tip: The bottom segment is easiest to compare — place the most important category there."
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 46,
+            "width": 4,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "pct_area",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "viz_metrics",
+                  "fields": [
+                    {
+                      "name": "Channel",
+                      "expression": "`Channel`"
+                    },
+                    {
+                      "name": "Month Year",
+                      "expression": "`Month Year`"
+                    },
+                    {
+                      "name": "measure(Total Sales)",
+                      "expression": "MEASURE(`Total Sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Channel Share of KPI Over Time"
+              },
+              "mark": {
+                "colors": [
+                  "#1F2D5D",
+                  "#25BCCC",
+                  "#A1CC39"
+                ],
+                "layout": "percent-stack"
+              },
+              "widgetType": "area",
+              "encodings": {
+                "x": {
+                  "fieldName": "Month Year",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(Total Sales)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "Channel",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 53,
+            "width": 8,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "pct_area_desc",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## 100% Stacked Area Chart\n",
+                "\n",
+                "**Best for:** Tracking percent contributions to a total over time.\n",
+                "\n",
+                "**Considerations:**\n",
+                "* Shows relative values, not absolute values.\n",
+                "* Best for composition changes, not growth.\n",
+                "* Absolute and percentage values are available in the tooltip.\n",
+                "\n",
+                "---\n",
+                "\n",
+                "**📖 How to Read This Visual**\n",
+                "* The full height always equals 100%\n",
+                "* Each band's width shows its percentage share at that point in time\n",
+                "* Expanding bands = growing market share; shrinking = declining share\n",
+                "* Useful for spotting when one category overtakes another\n",
+                "\n",
+                "💡 Tip: This chart answers \"what % of the total?\" not \"how much?\""
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 53,
+            "width": 4,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "header_comp",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Comparative Time-series\n",
+                "\n",
+                "These graphs compare a metric to a target or comparative value. Best to use if additional contexts are needed to help with analysis, at a glance. Axes should have the same scale, otherwise, the graphs may be misleading."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 23,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "combo_actual_target",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "viz_metrics",
+                  "fields": [
+                    {
+                      "name": "Month Year",
+                      "expression": "`Month Year`"
+                    },
+                    {
+                      "name": "measure(Total Sales)",
+                      "expression": "MEASURE(`Total Sales`)"
+                    },
+                    {
+                      "name": "measure(Total Target Sales)",
+                      "expression": "MEASURE(`Total Target Sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "mark": {
+                "colors": [
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 1
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 6
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 3
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 4
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 5
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 6
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 7
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Actual KPI vs Target KPI by Month"
+              },
+              "widgetType": "combo",
+              "encodings": {
+                "x": {
+                  "fieldName": "Month Year",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "primary": {
+                    "fields": [
+                      {
+                        "fieldName": "measure(Total Sales)"
+                      }
+                    ]
+                  },
+                  "secondary": {
+                    "fields": [
+                      {
+                        "fieldName": "measure(Total Target Sales)"
+                      }
+                    ]
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": false
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 25,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "combo_desc1",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## **Line & Column Chart**\n",
+                "\n",
+                "Best for: Simple comparison of discrete values to a comparative value.\n",
+                "\n",
+                "Considerations:\n",
+                "\n",
+                "* Line may be hidden and only leave tick marks\n",
+                "* Data labels of bar and line portions may intersect, depending on placement\n",
+                "\n",
+                "---\n",
+                "\n",
+                "**📖 How to Read This Visual**\n",
+                "\n",
+                "* Compare the height of the columns (actual values) with the line (target or benchmark)\n",
+                "* If the column is above the line, actual performance exceeded the target\n",
+                "* If the column is below the line, the target was not met\n",
+                "* Read from left to right to identify performance changes over time\n",
+                "\n",
+                "💡 Tip: Focus on periods where the gap between the column and line is largest."
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 25,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "multi_line",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "viz_metrics",
+                  "fields": [
+                    {
+                      "name": "Month Year",
+                      "expression": "`Month Year`"
+                    },
+                    {
+                      "name": "measure(Total Sales)",
+                      "expression": "MEASURE(`Total Sales`)"
+                    },
+                    {
+                      "name": "measure(Total Target Sales)",
+                      "expression": "MEASURE(`Total Target Sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "KPI Actual and Target Trend Over Time"
+              },
+              "mark": {
+                "colors": [
+                  "#1F2D5D",
+                  "#25BCCC"
+                ]
+              },
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "Month Year",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fields": [
+                    {
+                      "fieldName": "measure(Total Sales)"
+                    },
+                    {
+                      "fieldName": "measure(Total Target Sales)"
+                    }
+                  ],
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": false
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 31,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "line_desc_comp",
+            "multilineTextboxSpec": {
+              "lines": [
+                "**Line Chart (Multi-series)**\n",
+                "\n",
+                "Best for: Comparing trends and seeing points of intersection and separation.\n",
+                "\n",
+                "Considerations:\n",
+                "* Data labels may interfere with each other\n",
+                "* More points of comparison may affect level of clarity\n",
+                "\n",
+                "---\n",
+                "\n",
+                "**📖 How to Read This Visual**\n",
+                "* Each line represents a different series (e.g. Actual vs Target)\n",
+                "* Compare where lines cross — these are inflection points\n",
+                "* Wider gaps between lines indicate larger differences\n",
+                "* Follow each line's trajectory independently, then compare\n",
+                "\n",
+                "💡 Tip: Look for where lines diverge or converge to identify key turning points."
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 31,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "page_desc",
+            "multilineTextboxSpec": {
+              "lines": [
+                "These graphs visually compare **values** (Sales KPI, revenue, counts) against a particular **time period** (Days, months, years). They are typically used to **monitor trends, identify peaks and valleys**, and **compare values** (vs Last year, vs categories)."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "footer_note",
+            "multilineTextboxSpec": {
+              "lines": [
+                "---\n",
+                "\n",
+                "⚠️ **Non-native visuals not shown:**\n",
+                "* **Line & Stacked Column** — Not natively supported. The Line & Column (combo) chart above is a close alternative, but columns cannot be stacked by sub-category."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 60,
+            "width": 12,
+            "height": 2
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "part_to_whole",
+      "displayName": "Part-to-Whole",
+      "layout": [
+        {
+          "widget": {
+            "name": "header_ptw",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Basic Part-to-Whole\n",
+                "\n",
+                "These graphs are best used for showing the composition of a single total at a specific point in time. Ideal when the primary focus is understanding the relative size of each category within the whole."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "pie_region",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "viz_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(Total Sales)",
+                      "expression": "MEASURE(`Total Sales`)"
+                    },
+                    {
+                      "name": "Store Region",
+                      "expression": "`Store Region`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#1F2D5D",
+                  "#25BCCC",
+                  "#A1CC39",
+                  "#BAE5EB",
+                  "#4A6FA5"
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Regional Share of Total KPI "
+              },
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "measure(Total Sales)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "Store Region",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 8,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "donut_desc",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Donut Chart\n",
+                "\n",
+                "**Best for:** Showing part-to-whole relationships.\n",
+                "\n",
+                "**Considerations:**\n",
+                "* Shares the same comparison limitations as a pie chart.\n",
+                "* Center space can be used to display totals or key metrics.\n",
+                "* Too many categories can reduce readability.\n",
+                "\n",
+                "⚠️ **Databricks limitation:** Databricks cannot show KPI in the middle unless you use custom visuals.\n",
+                "\n",
+                "---\n",
+                "\n",
+                "**📖 How to Read This Visual**\n",
+                "* Each arc represents a category's share of the total\n",
+                "* The arc length (not the radius) encodes the value\n",
+                "* Compare arc lengths to identify the dominant categories\n",
+                "* The center hole is decorative — focus on the outer ring\n",
+                "\n",
+                "💡 Tip: Use the legend to identify categories, especially when slices are small."
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 4,
+            "width": 4,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "header_cptw",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Comparative Part-to-Whole\n",
+                "\n",
+                "These graphs compare the composition of totals across groups, periods, or scenarios. Best to use when understanding both the total and the contribution of individual categories is important for analysis."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "stacked_cat_region",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "viz_metrics",
+                  "fields": [
+                    {
+                      "name": "Category",
+                      "expression": "`Category`"
+                    },
+                    {
+                      "name": "Store Region",
+                      "expression": "`Store Region`"
+                    },
+                    {
+                      "name": "measure(Total Sales)",
+                      "expression": "MEASURE(`Total Sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Category Contribution by Region"
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#1F2D5D",
+                  "#25BCCC",
+                  "#A1CC39",
+                  "#BAE5EB"
+                ],
+                "layout": "stack"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "Store Region",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(Total Sales)",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    },
+                    "hideGroupSeparator": false
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "Category",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 8,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "stacked_desc",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Stacked Column Chart\n",
+                "\n",
+                "**Best for:** Showing category contributions to a total across discrete periods or groups.\n",
+                "\n",
+                "**Considerations:**\n",
+                "* Lower segments are easier to compare than upper segments.\n",
+                "* Small categories may not be visible.\n",
+                "* Too many categories can reduce clarity.\n",
+                "\n",
+                "⚠️ **Databricks limitation:** Formatting (example, changing millions to billions is unlike Power BI. In databricks, users will have to custom format to apply this).\n",
+                "\n",
+                "---\n",
+                "\n",
+                "**📖 How to Read This Visual**\n",
+                "* The full column height = the total for that group\n",
+                "* Each colored segment = one category's contribution\n",
+                "* Compare same-colored segments across columns to track a category\n",
+                "* The bottom segment is easiest to compare accurately\n",
+                "\n",
+                "💡 Tip: Use this to answer \"which region has the most balanced mix of categories?\""
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 13,
+            "width": 4,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "pct_stacked_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "viz_metrics",
+                  "fields": [
+                    {
+                      "name": "Category",
+                      "expression": "`Category`"
+                    },
+                    {
+                      "name": "Store Region",
+                      "expression": "`Store Region`"
+                    },
+                    {
+                      "name": "measure(Total Sales)",
+                      "expression": "MEASURE(`Total Sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Category Share by Region"
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#1F2D5D",
+                  "#25BCCC",
+                  "#A1CC39",
+                  "#BAE5EB"
+                ],
+                "layout": "percent-stack"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "Store Region",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(Total Sales)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "Category",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "natural-order-reversed"
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 21,
+            "width": 8,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "pct_stacked_desc",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## 100% Stacked Column Chart\n",
+                "\n",
+                "**Best for:** Comparing percentage contributions to a total across periods or groups.\n",
+                "\n",
+                "**Considerations:**\n",
+                "* Absolute values are not directly visible.\n",
+                "* Useful when proportion is more important than volume.\n",
+                "* Small percentage changes may be difficult to identify.\n",
+                "\n",
+                "---\n",
+                "\n",
+                "**📖 How to Read This Visual**\n",
+                "* Each column always totals 100%\n",
+                "* Segment height = percentage share of that category\n",
+                "* Compare same-colored segments across columns for share changes\n",
+                "* Wider segments dominate; narrow ones are minor contributors\n",
+                "\n",
+                "💡 Tip: This answers \"what % does each category contribute?\" — not \"how much in absolute terms?\""
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 21,
+            "width": 4,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "waterfall_variance",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "viz_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(Sales Variance)",
+                      "expression": "MEASURE(`Sales Variance`)"
+                    },
+                    {
+                      "name": "Sub Category",
+                      "expression": "`Sub Category`"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`Year` IN (2025)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#25BCCC",
+                  "#A1CC39"
+                ]
+              },
+              "total": {
+                "hide": false
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "2025 KPI Variance by Product Sub-Category"
+              },
+              "widgetType": "waterfall",
+              "encodings": {
+                "x": {
+                  "fieldName": "Sub Category",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(Sales Variance)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "measure(Sales Variance)",
+                  "scale": {
+                    "type": "quantitative",
+                    "colorRamp": {
+                      "mode": "custom-diverging",
+                      "colors": {
+                        "start": "#FF0000",
+                        "mid": "#FFFFFF",
+                        "end": "#A1CC39"
+                      }
+                    },
+                    "domain": {
+                      "mid": 0
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 28,
+            "width": 8,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "waterfall_desc",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Waterfall Chart\n",
+                "\n",
+                "**Best for:** Showing how individual positive and negative components contribute to a final total.\n",
+                "\n",
+                "**Considerations:**\n",
+                "* Each bar shows the variance (positive or negative) per sub-category.\n",
+                "* Color distinguishes gains from losses.\n",
+                "* The total bar provides a summary of all contributions.\n",
+                "* Less effective when there are too many categories.\n",
+                "\n",
+                "---\n",
+                "\n",
+                "**📖 How to Read This Visual**\n",
+                "* Each floating bar starts where the previous one ended\n",
+                "* Bars above the baseline = positive contributions (gains)\n",
+                "* Bars below the baseline = negative contributions (losses)\n",
+                "* The final bar shows the cumulative total\n",
+                "\n",
+                "💡 Tip: Look for the largest bars to identify the biggest drivers of variance."
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 28,
+            "width": 4,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "page_desc",
+            "multilineTextboxSpec": {
+              "lines": [
+                "These graphs are best used for showing the composition of a single total at a specific point in time. Ideal when the primary focus is understanding the relative size and contribution of each category within the whole."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "footer_note",
+            "multilineTextboxSpec": {
+              "lines": [
+                "---\n",
+                "\n",
+                "⚠️ **Non-native visuals not shown:**\n",
+                "\n",
+                "* **Treemap** — Not natively supported. Use stacked bar charts as a flat alternative for part-to-whole composition.\n",
+                "* **Sunburst** — Not natively supported. Multi-level pie/donut hierarchy is unavailable.\n",
+                "* **Decomposition Tree** — Not natively supported. No interactive drill-down decomposition in Databricks AI/BI.\n",
+                "* **Pie Chart** — Not natively supported although Databricks considers the explained Donut Chart as a \"Pie Chart\"\n",
+                "* **Matrix Expand/Collapse** — Not natively supported. Pivot table shows all hierarchy levels simultaneously without interactive expand/collapse."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 47,
+            "width": 12,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "header_hier",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Hierarchical Part-to-Whole\n",
+                "\n",
+                "These graphs show how a total is divided across multiple levels of categories. Ideal for visualizing nested relationships and understanding the drivers behind a metric."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 35,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "pivot_matrix",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "pivot_pct",
+                  "fields": [
+                    {
+                      "name": "Channel",
+                      "expression": "`Channel`"
+                    },
+                    {
+                      "name": "Customer Segment",
+                      "expression": "`Customer Segment`"
+                    },
+                    {
+                      "name": "Category",
+                      "expression": "`Category`"
+                    },
+                    {
+                      "name": "Sales Pct",
+                      "expression": "`Sales Pct`"
+                    }
+                  ],
+                  "cubeGroupingSets": {
+                    "sets": [
+                      {
+                        "fieldNames": [
+                          "Channel",
+                          "Customer Segment"
+                        ]
+                      },
+                      {
+                        "fieldNames": [
+                          "Category"
+                        ]
+                      }
+                    ]
+                  },
+                  "disaggregated": true,
+                  "orders": [
+                    {
+                      "direction": "ASC",
+                      "expression": "`Channel`"
+                    },
+                    {
+                      "direction": "ASC",
+                      "expression": "`Customer Segment`"
+                    },
+                    {
+                      "direction": "ASC",
+                      "expression": "`Category`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Total Sales by Channel, Customer Segment, and Category"
+              },
+              "version": 3,
+              "widgetType": "pivot",
+              "encodings": {
+                "rows": [
+                  {
+                    "fieldName": "Channel",
+                    "scale": {
+                      "type": "categorical"
+                    }
+                  },
+                  {
+                    "fieldName": "Customer Segment",
+                    "scale": {
+                      "type": "categorical"
+                    }
+                  }
+                ],
+                "columns": [
+                  {
+                    "fieldName": "Category",
+                    "scale": {
+                      "type": "categorical"
+                    }
+                  }
+                ],
+                "cell": {
+                  "type": "single-cell",
+                  "fieldName": "Sales Pct",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 37,
+            "width": 8,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "pivot_desc",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Matrix (Expand/Collapse)\n",
+                "\n",
+                "**Best for:** Displaying detailed, hierarchical data in a tabular format while allowing users to summarize or drill into multiple levels of information.\n",
+                "\n",
+                "**Considerations:**\n",
+                "\n",
+                "* Expand/collapse functionality helps users move between summary and detailed views without leaving the report.\n",
+                "* Large hierarchies may require scrolling.\n",
+                "* Use subtotals to improve readability.\n",
+                "* Conditional formatting helps highlight key values.\n",
+                "\n",
+                "⚠️ **Databricks limitation:** No expand/collapse interactivity in pivot tables. All hierarchy levels are shown simultaneously. Native Power BI visual.\n",
+                "\n",
+                "---\n",
+                "\n",
+                "**📖 How to Read This Visual**\n",
+                "\n",
+                "* Rows = hierarchical dimensions (Channel → Customer Segment)\n",
+                "* Columns = Category breakdown\n",
+                "* Each cell = Total Sales for that intersection\n",
+                "* Read across rows to compare categories within a segment\n",
+                "* Read down columns to compare segments within a category\n",
+                "\n",
+                "💡 Tip: Look for the highest-value cells to identify your strongest channel-segment-category combinations."
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 37,
+            "width": 4,
+            "height": 8
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "correlation",
+      "displayName": "Correlation",
+      "layout": [
+        {
+          "widget": {
+            "name": "header_corr",
+            "multilineTextboxSpec": {
+              "lines": [
+                "These graphs show the **relationship between two or more variables**. They are typically used to identify **patterns, clusters, outliers**, and **how one metric changes in relation to another**."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "scatter_province",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "viz_metrics",
+                  "fields": [
+                    {
+                      "name": "Category",
+                      "expression": "`Category`"
+                    },
+                    {
+                      "name": "Customer Count",
+                      "expression": "`Customer Count`"
+                    },
+                    {
+                      "name": "Sales",
+                      "expression": "`Sales`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Comparing relationship between two KPI's"
+              },
+              "mark": {
+                "colors": [
+                  "#1F2D5D",
+                  "#25BCCC",
+                  "#A1CC39",
+                  "#BAE5EB"
+                ],
+                "size": 0
+              },
+              "widgetType": "scatter",
+              "encodings": {
+                "x": {
+                  "fieldName": "Customer Count",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "Sales",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "Category",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 8,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "scatter_desc",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Scatter Plot\n",
+                "\n",
+                "**Best for:** Revealing relationships between two numerical variables — identifying correlations, clusters, or outliers.\n",
+                "\n",
+                "**Considerations:**\n",
+                "* Each dot represents one transaction or data point.\n",
+                "* Look for linear patterns (positive/negative correlation) or clusters.\n",
+                "* Color can encode a third categorical variable.\n",
+                "\n",
+                "⚠️ **Databricks limitation:** To plot individual points, use disaggregated data mode with a unique ID. Power BI's \"Details\" field isn't available.\n",
+                "\n",
+                "---\n",
+                "\n",
+                "**📖 How to Read This Visual**\n",
+                "* Each point = one observation (transaction)\n",
+                "* X-axis = one variable, Y-axis = another\n",
+                "* Points trending upward = positive correlation\n",
+                "* Points trending downward = negative correlation\n",
+                "* Scattered with no pattern = no correlation\n",
+                "\n",
+                "💡 Tip: Look for clusters of color to see if categories behave differently."
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "bubble_subcat",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "viz_metrics",
+                  "fields": [
+                    {
+                      "name": "Sub Category",
+                      "expression": "`Sub Category`"
+                    },
+                    {
+                      "name": "measure(Total Units Sold)",
+                      "expression": "MEASURE(`Total Units Sold`)"
+                    },
+                    {
+                      "name": "measure(Total Target Sales)",
+                      "expression": "MEASURE(`Total Target Sales`)"
+                    },
+                    {
+                      "name": "measure(Total Sales)",
+                      "expression": "MEASURE(`Total Sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "KPI Performance by Sub-Category"
+              },
+              "mark": {
+                "colors": [
+                  "#1F2D5D",
+                  "#25BCCC",
+                  "#A1CC39",
+                  "#BAE5EB",
+                  "#4A6FA5",
+                  "#7BC8E0",
+                  "#C4D951"
+                ],
+                "size": 1
+              },
+              "widgetType": "scatter",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(Total Target Sales)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(Total Sales)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "Sub Category",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "size": {
+                  "fieldName": "measure(Total Units Sold)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 8,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "bubble_desc",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Bubble Chart\n",
+                "\n",
+                "**Best for:** Showing the relationship between two measures while adding a third measure through bubble size.\n",
+                "\n",
+                "**Considerations:**\n",
+                "* Bubble size adds context, such as profit, units sold, or customer count.\n",
+                "* Large bubbles may overlap smaller bubbles.\n",
+                "* Works best when the third measure adds meaningful business context.\n",
+                "\n",
+                "---\n",
+                "\n",
+                "**📖 How to Read This Visual**\n",
+                "* X-axis and Y-axis show two measures (Target vs Actual Sales)\n",
+                "* Bubble size = a third measure (Units Sold)\n",
+                "* Larger bubbles = higher volume in the size measure\n",
+                "* Position reveals performance; size reveals scale\n",
+                "\n",
+                "💡 Tip: Look for large bubbles in the upper-right — these are high performers across all three measures."
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 10,
+            "width": 4,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "corr_matrix",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "correlation_matrix",
+                  "fields": [
+                    {
+                      "name": "Correlation",
+                      "expression": "`Correlation`"
+                    },
+                    {
+                      "name": "Metric",
+                      "expression": "`Metric`"
+                    },
+                    {
+                      "name": "Variable",
+                      "expression": "`Variable`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Correlation of Key Performance Metrics"
+              },
+              "widgetType": "heatmap",
+              "encodings": {
+                "x": {
+                  "fieldName": "Metric",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "Variable",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "color": {
+                  "fieldName": "Correlation",
+                  "scale": {
+                    "type": "quantitative",
+                    "colorRamp": {
+                      "mode": "custom-diverging",
+                      "colors": {
+                        "start": "#CC0000",
+                        "mid": "#FFFFFF",
+                        "end": "#008000"
+                      }
+                    },
+                    "domain": {
+                      "min": -1,
+                      "mid": 0,
+                      "max": 1
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 17,
+            "width": 8,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "corr_matrix_desc",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Correlation Matrix (Heat Map)\n",
+                "\n",
+                "**Best for:** Identifying the strength and direction of relationships between multiple numeric variables at a glance.\n",
+                "\n",
+                "**Considerations:**\n",
+                "* Correlation values range from -1 (strong negative) to +1 (strong positive).\n",
+                "* Correlation indicates association, not causation.\n",
+                "* Use a diverging color scale to clearly distinguish positive, negative, and weak relationships.\n",
+                "\n",
+                "⚠️ **Databricks limitation:** Native heatmap widget used. Correlation must be pre-computed in SQL using CORR() function.\n",
+                "\n",
+                "---\n",
+                "\n",
+                "**📖 How to Read This Visual**\n",
+                "* Each cell = correlation between two variables\n",
+                "* Green = strong positive correlation (close to +1)\n",
+                "* Red = strong negative correlation (close to -1)\n",
+                "* White = weak or no correlation (close to 0)\n",
+                "* The diagonal is always 1.0 (variable correlated with itself)\n",
+                "\n",
+                "💡 Tip: Look for strong green or red cells off the diagonal — these reveal meaningful relationships."
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 17,
+            "width": 4,
+            "height": 8
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "ranking",
+      "displayName": "Ranking",
+      "layout": [
+        {
+          "widget": {
+            "name": "header_rank",
+            "multilineTextboxSpec": {
+              "lines": [
+                "These graphs show the **relative position** of items within an **ordered list**. They are typically used when an item's **rank or position** is more important than its **exact value**."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "hbar_stores",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "viz_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(Total Sales)",
+                      "expression": "MEASURE(`Total Sales`)"
+                    },
+                    {
+                      "name": "Store Name",
+                      "expression": "`Store Name`"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`Total Sales`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Top Performing Stores by KPI"
+              },
+              "mark": {
+                "colors": [
+                  "#1F2D5D"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(Total Sales)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "Store Name",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "measure(Total Sales)"
+                      }
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 8,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "hbar_desc",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Ordered Bar Chart\n",
+                "\n",
+                "**Best for:** Ranking categories from highest to lowest value.\n",
+                "\n",
+                "**Considerations:**\n",
+                "* Best ranking visual for long labels, such as Store Name or City.\n",
+                "* Sort descending by the main measure.\n",
+                "* Clearly highlights top and bottom performers.\n",
+                "\n",
+                "---\n",
+                "\n",
+                "**📖 How to Read This Visual**\n",
+                "* Bars are sorted from longest (top) to shortest (bottom)\n",
+                "* The longest bar = the highest-performing item\n",
+                "* Compare bar lengths to gauge relative performance\n",
+                "* Focus on the top and bottom items for quick insights\n",
+                "\n",
+                "💡 Tip: The order itself is the story — look at who's on top and who's at the bottom."
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "vbar_subcat",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "viz_metrics",
+                  "fields": [
+                    {
+                      "name": "Sub Category",
+                      "expression": "`Sub Category`"
+                    },
+                    {
+                      "name": "measure(Total Sales)",
+                      "expression": "MEASURE(`Total Sales`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`Total Sales`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Top Selling Product Sub-Categories"
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#1F2D5D"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "Sub Category",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "measure(Total Sales)"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(Total Sales)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 8,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "vbar_desc",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Ordered Column Chart\n",
+                "\n",
+                "**Best for:** Ranking categories when there are fewer items to compare.\n",
+                "\n",
+                "**Considerations:**\n",
+                "* Effective for smaller category sets.\n",
+                "* Ranking is clear when labels are readable.\n",
+                "* Less effective when there are too many categories or long labels.\n",
+                "\n",
+                "---\n",
+                "\n",
+                "**📖 How to Read This Visual**\n",
+                "* Columns are sorted from tallest (left) to shortest (right)\n",
+                "* The tallest column = the best-performing category\n",
+                "* Compare column heights for relative performance\n",
+                "* Quickly identify the top sellers at a glance\n",
+                "\n",
+                "💡 Tip: If two columns look similar, check the tooltip for exact values."
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 9,
+            "width": 4,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "table_rank",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ranking_comparison",
+                  "fields": [
+                    {
+                      "name": "Store Name",
+                      "expression": "`Store Name`"
+                    },
+                    {
+                      "name": "Sales 2024",
+                      "expression": "`Sales 2024`"
+                    },
+                    {
+                      "name": "Profit 2024",
+                      "expression": "`Profit 2024`"
+                    },
+                    {
+                      "name": "Sales Rank 2024",
+                      "expression": "`Sales Rank 2024`"
+                    },
+                    {
+                      "name": "Sales 2025",
+                      "expression": "`Sales 2025`"
+                    },
+                    {
+                      "name": "Profit 2025",
+                      "expression": "`Profit 2025`"
+                    },
+                    {
+                      "name": "Sales Rank 2025",
+                      "expression": "`Sales Rank 2025`"
+                    },
+                    {
+                      "name": "Rank Change",
+                      "expression": "`Rank Change`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Store KPI Ranking: 2024 vs 2025"
+              },
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "Store Name"
+                  },
+                  {
+                    "fieldName": "Sales 2024",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "PHP",
+                      "abbreviation": "compact"
+                    }
+                  },
+                  {
+                    "fieldName": "Profit 2024",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "PHP",
+                      "abbreviation": "compact"
+                    }
+                  },
+                  {
+                    "fieldName": "Sales Rank 2024"
+                  },
+                  {
+                    "fieldName": "Sales 2025",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "PHP",
+                      "abbreviation": "compact"
+                    }
+                  },
+                  {
+                    "fieldName": "Profit 2025",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "PHP",
+                      "abbreviation": "compact"
+                    }
+                  },
+                  {
+                    "fieldName": "Sales Rank 2025"
+                  },
+                  {
+                    "fieldName": "Rank Change"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 16,
+            "width": 8,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "table_desc",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Matrix with Ranking Comparison\n",
+                "\n",
+                "**Best for:** Showing exact rank, value, and supporting metrics in one view.\n",
+                "\n",
+                "**Considerations:**\n",
+                "* Useful when users need precise numbers.\n",
+                "* Can include Sales Rank, Total Sales, Profit, and Variance.\n",
+                "* Works well with conditional formatting to highlight top and bottom performers.\n",
+                "\n",
+                "⚠️ **Databricks vs Power BI:** Rank must be pre-computed using `RANK() OVER(...)` in SQL — no dynamic DAX-style RANKX. Colored icon sets (▲ ▼) aren't supported per-cell; unicode arrows render in a single font color.\n",
+                "\n",
+                "---\n",
+                "\n",
+                "**📖 How to Read This Visual**\n",
+                "* Each row = one store, sorted by current rank\n",
+                "* Compare \"Sales Rank 2024\" vs \"Sales Rank 2025\" columns\n",
+                "* ▲ = improved rank (moved up); ▼ = declined (moved down); ► = no change\n",
+                "* Cross-reference with Sales and Profit columns for context\n",
+                "\n",
+                "💡 Tip: Look for stores with large rank changes — these are your biggest movers."
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 16,
+            "width": 4,
+            "height": 8
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "distribution",
+      "displayName": "Distribution",
+      "layout": [
+        {
+          "widget": {
+            "name": "page_desc",
+            "multilineTextboxSpec": {
+              "lines": [
+                "These graphs show the **spread, variability, and concentration** of values within a dataset. They are typically used to **identify patterns, outliers**, and **understand how data is distributed** across a range."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "histogram_chart",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "viz_metrics",
+                  "fields": [
+                    {
+                      "name": "Customer Count Bin",
+                      "expression": "`Customer Count Bin`"
+                    },
+                    {
+                      "name": "measure(Transaction Count)",
+                      "expression": "MEASURE(`Transaction Count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Distribution of KPI"
+              },
+              "mark": {
+                "colors": [
+                  "#1F2D5D"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "Customer Count Bin",
+                  "axis": {
+                    "title": "Customer Count (Bins)"
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "natural-order"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(Transaction Count)",
+                  "axis": {
+                    "title": "Transaction Count"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 8,
+            "height": 9
+          }
+        },
+        {
+          "widget": {
+            "name": "histogram_desc",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Histogram\n",
+                "\n",
+                "**Best for:** Showing the frequency distribution of a single continuous variable.\n",
+                "\n",
+                "**Considerations:**\n",
+                "* Binning (number of bins) affects interpretation — too few bins can hide patterns, too many can create noise.\n",
+                "* Good for identifying skewness, peaks, and gaps in data.\n",
+                "* Unlike bar charts, histograms show continuous ranges, not discrete categories.\n",
+                "\n",
+                "⚠️ **Databricks limitation:** No native histogram widget. Pre-bin data using FLOOR() in the dataset, then visualize with a bar chart.\n",
+                "\n",
+                "---\n",
+                "\n",
+                "**📖 How to Read This Visual**\n",
+                "* Each bar = one bin (a range of values)\n",
+                "* Bar height = number of observations in that range\n",
+                "* Taller bars = more common values\n",
+                "* Look for the shape: bell curve (normal), skewed left/right, bimodal (two peaks)\n",
+                "* Gaps indicate ranges with no observations\n",
+                "\n",
+                "💡 Tip: The tallest bar shows the most common range — this is the \"mode\" of the distribution."
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 9
+          }
+        },
+        {
+          "widget": {
+            "name": "box_chart",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "box_plot_data",
+                  "fields": [
+                    {
+                      "name": "Channel",
+                      "expression": "`Channel`"
+                    },
+                    {
+                      "name": "min(Sales)",
+                      "expression": "MIN(`Sales`)"
+                    },
+                    {
+                      "name": "q1(Sales)",
+                      "expression": "PERCENTILE(`Sales`, 0.25)"
+                    },
+                    {
+                      "name": "median(Sales)",
+                      "expression": "MEDIAN(`Sales`)"
+                    },
+                    {
+                      "name": "q3(Sales)",
+                      "expression": "PERCENTILE(`Sales`, 0.75)"
+                    },
+                    {
+                      "name": "max(Sales)",
+                      "expression": "MAX(`Sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#25BCCC"
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Median, Box and Whiskers by Channel",
+                "showDescription": false
+              },
+              "widgetType": "box",
+              "encodings": {
+                "x": {
+                  "fieldName": "Channel",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "whiskerStart": {
+                    "fieldName": "min(Sales)"
+                  },
+                  "boxStart": {
+                    "fieldName": "q1(Sales)"
+                  },
+                  "boxMid": {
+                    "fieldName": "median(Sales)"
+                  },
+                  "boxEnd": {
+                    "fieldName": "q3(Sales)"
+                  },
+                  "whiskerEnd": {
+                    "fieldName": "max(Sales)"
+                  },
+                  "axis": {
+                    "title": "Total Sales"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 8,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "box_desc",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Box (and Whiskers) Plot\n",
+                "\n",
+                "**Best for:** Comparing the spread, median, and outliers across categories.\n",
+                "\n",
+                "**Considerations:**\n",
+                "* Displays the minimum, first quartile (Q1), median, third quartile (Q3), and maximum.\n",
+                "* Highlights potential outliers that fall outside the typical range.\n",
+                "* Effective for comparing variability between groups.\n",
+                "\n",
+                "⚠️ **Databricks limitation:** Requires pre-computed percentile fields using MIN, PERCENTILE, MEDIAN, MAX aggregate functions.\n",
+                "\n",
+                "---\n",
+                "\n",
+                "**📖 How to Read This Visual**\n",
+                "* The line inside the box = median (middle value)\n",
+                "* Box edges = Q1 (25th percentile) and Q3 (75th percentile)\n",
+                "* The box contains the middle 50% of data (IQR)\n",
+                "* Whiskers extend to min and max\n",
+                "* Compare box positions across categories for relative performance\n",
+                "\n",
+                "💡 Tip: A tall box = high variability; a short box = consistent values."
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 11,
+            "width": 4,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "footer_note",
+            "multilineTextboxSpec": {
+              "lines": [
+                "---\n",
+                "\n",
+                "⚠️ **Non-native visuals not shown:**\n",
+                "* **Violin Plot** — Not natively supported. The Box Plot above is a close alternative — it shows quartiles and spread but not the full density shape."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 28,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "control_chart",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "control_chart_data",
+                  "fields": [
+                    {
+                      "name": "City",
+                      "expression": "`City`"
+                    },
+                    {
+                      "name": "AvgSales",
+                      "expression": "`AvgSales`"
+                    },
+                    {
+                      "name": "mean_val",
+                      "expression": "`mean_val`"
+                    },
+                    {
+                      "name": "upper_limit",
+                      "expression": "`upper_limit`"
+                    },
+                    {
+                      "name": "lower_limit",
+                      "expression": "`lower_limit`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "frame": {
+                "showTitle": true,
+                "title": "Average Sales Distribution Across Cities"
+              },
+              "jsonSpec": {
+                "type": "vega-lite",
+                "spec": "{\n  \"data\": {\n    \"name\": \"databricks_query\"\n  },\n  \"layer\": [\n    {\n      \"mark\": {\n        \"type\": \"circle\",\n        \"size\": 60,\n        \"color\": \"#1F2D5D\"\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"City\",\n          \"type\": \"nominal\",\n          \"sort\": \"ascending\",\n          \"axis\": {\n            \"labelAngle\": 45\n          }\n        },\n        \"y\": {\n          \"field\": \"AvgSales\",\n          \"type\": \"quantitative\",\n          \"title\": \"Average of Sales\"\n        },\n        \"tooltip\": [\n          {\n            \"field\": \"City\"\n          },\n          {\n            \"field\": \"AvgSales\",\n            \"format\": \"$,.0f\",\n            \"title\": \"Avg Sales\"\n          }\n        ]\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"rule\",\n        \"color\": \"#CC0000\",\n        \"strokeWidth\": 2\n      },\n      \"encoding\": {\n        \"y\": {\n          \"field\": \"mean_val\",\n          \"type\": \"quantitative\"\n        }\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"rule\",\n        \"color\": \"#CC0000\",\n        \"strokeWidth\": 1.5,\n        \"strokeDash\": [\n          6,\n          4\n        ]\n      },\n      \"encoding\": {\n        \"y\": {\n          \"field\": \"upper_limit\",\n          \"type\": \"quantitative\"\n        }\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"rule\",\n        \"color\": \"#CC0000\",\n        \"strokeWidth\": 1.5,\n        \"strokeDash\": [\n          6,\n          4\n        ]\n      },\n      \"encoding\": {\n        \"y\": {\n          \"field\": \"lower_limit\",\n          \"type\": \"quantitative\"\n        }\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"text\",\n        \"align\": \"left\",\n        \"dx\": 5,\n        \"dy\": -8,\n        \"color\": \"#CC0000\",\n        \"fontSize\": 10\n      },\n      \"encoding\": {\n        \"x\": {\n          \"value\": 0\n        },\n        \"y\": {\n          \"field\": \"mean_val\",\n          \"type\": \"quantitative\"\n        },\n        \"text\": {\n          \"value\": \"Mean\"\n        }\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"text\",\n        \"align\": \"left\",\n        \"dx\": 5,\n        \"dy\": -8,\n        \"color\": \"#CC0000\",\n        \"fontSize\": 10\n      },\n      \"encoding\": {\n        \"x\": {\n          \"value\": 0\n        },\n        \"y\": {\n          \"field\": \"upper_limit\",\n          \"type\": \"quantitative\"\n        },\n        \"text\": {\n          \"value\": \"+2 SD\"\n        }\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"text\",\n        \"align\": \"left\",\n        \"dx\": 5,\n        \"dy\": -8,\n        \"color\": \"#CC0000\",\n        \"fontSize\": 10\n      },\n      \"encoding\": {\n        \"x\": {\n          \"value\": 0\n        },\n        \"y\": {\n          \"field\": \"lower_limit\",\n          \"type\": \"quantitative\"\n        },\n        \"text\": {\n          \"value\": \"-2 SD\"\n        }\n      }\n    }\n  ]\n}"
+              },
+              "widgetType": "custom-vega-viz",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "City"
+                  },
+                  {
+                    "fieldName": "AvgSales"
+                  },
+                  {
+                    "fieldName": "mean_val"
+                  },
+                  {
+                    "fieldName": "upper_limit"
+                  },
+                  {
+                    "fieldName": "lower_limit"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 19,
+            "width": 8,
+            "height": 9
+          }
+        },
+        {
+          "widget": {
+            "name": "control_desc",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Control Chart (Mean & Standard Deviation)\n",
+                "\n",
+                "**Best for:** Showing individual observations while identifying how values vary around the average and whether they fall within the expected range.\n",
+                "\n",
+                "**Considerations:**\n",
+                "* Best used with continuous numeric values.\n",
+                "* Mean and standard deviation assume the data is reasonably distributed.\n",
+                "* Extreme outliers may affect the average and standard deviation.\n",
+                "\n",
+                "⚠️ **Databricks limitation:** No native control chart. Custom Vega-Lite used to render mean and ±2SD reference lines.\n",
+                "\n",
+                "---\n",
+                "\n",
+                "**📖 How to Read This Visual**\n",
+                "* Each point = one city's average sales\n",
+                "* The solid red line = overall mean (average of all cities)\n",
+                "* Dashed red lines = ±2 standard deviations (expected range)\n",
+                "* Points outside the dashed lines are potential outliers\n",
+                "* Points clustered near the mean indicate consistency\n",
+                "\n",
+                "💡 Tip: Cities outside the ±2SD lines deserve investigation — they're statistically unusual."
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 19,
+            "width": 4,
+            "height": 9
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "spatial",
+      "displayName": "Spatial",
+      "layout": [
+        {
+          "widget": {
+            "name": "header_spatial",
+            "multilineTextboxSpec": {
+              "lines": [
+                "These graphs show the **geographic location, distribution, or concentration of data**. They are used when **geographic patterns** and **location** are more important to the **analysis** than individual values."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "symbol_map_color",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "viz_metrics",
+                  "fields": [
+                    {
+                      "name": "Category",
+                      "expression": "`Category`"
+                    },
+                    {
+                      "name": "Latitude",
+                      "expression": "`Latitude`"
+                    },
+                    {
+                      "name": "Longitude",
+                      "expression": "`Longitude`"
+                    },
+                    {
+                      "name": "measure(Total Sales)",
+                      "expression": "MEASURE(`Total Sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "mark": {
+                "colors": [
+                  "#1F2D5D",
+                  "#25BCCC",
+                  "#A1CC39",
+                  "#BAE5EB"
+                ],
+                "size": 1
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "KPI Volume by Store Location"
+              },
+              "widgetType": "symbol-map",
+              "encodings": {
+                "coordinates": {
+                  "latitude": {
+                    "fieldName": "Latitude"
+                  },
+                  "longitude": {
+                    "fieldName": "Longitude"
+                  }
+                },
+                "color": {
+                  "fieldName": "Category",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "size": {
+                  "fieldName": "measure(Total Sales)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 8,
+            "height": 9
+          }
+        },
+        {
+          "widget": {
+            "name": "map_desc2",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Map Bubble (Size) with Category\n",
+                "\n",
+                "**Best for:** Comparing geographic distribution across categories.\n",
+                "\n",
+                "**Considerations:**\n",
+                "\n",
+                "* Use Legend to separate categories, such as Product Category or Region.\n",
+                "* Helpful for seeing which category dominates in each location.\n",
+                "* Too many categories can reduce clarity.\n",
+                "\n",
+                "---\n",
+                "\n",
+                "**📖 How to Read This Visual**\n",
+                "\n",
+                "* Each point = one store location\n",
+                "* Color = the category or region it belongs to\n",
+                "* Clusters of same-colored points = regional dominance of that category\n",
+                "* Scattered colors = diverse product mix across locations\n",
+                "\n",
+                "💡 Tip: Look for geographic clusters of the same color to identify regional specialization."
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 9
+          }
+        },
+        {
+          "widget": {
+            "name": "arcgis_note",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "viz_metrics",
+                  "fields": [
+                    {
+                      "name": "Store Region",
+                      "expression": "`Store Region`"
+                    },
+                    {
+                      "name": "Latitude",
+                      "expression": "`Latitude`"
+                    },
+                    {
+                      "name": "Longitude",
+                      "expression": "`Longitude`"
+                    },
+                    {
+                      "name": "measure(Total Profit)",
+                      "expression": "MEASURE(`Total Profit`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "mark": {
+                "colors": [
+                  "#1F2D5D",
+                  "#25BCCC",
+                  "#A1CC39",
+                  "#BAE5EB"
+                ],
+                "size": 1
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Geographic Distribution of Profit"
+              },
+              "widgetType": "symbol-map",
+              "encodings": {
+                "coordinates": {
+                  "latitude": {
+                    "fieldName": "Latitude"
+                  },
+                  "longitude": {
+                    "fieldName": "Longitude"
+                  }
+                },
+                "color": {
+                  "fieldName": "Store Region",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "size": {
+                  "fieldName": "measure(Total Profit)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 8,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "arcgis_desc",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Scatter Plot Map\n",
+                "\n",
+                "**Best for:** Showing geographic distribution of a metric with both size and color encoding.\n",
+                "\n",
+                "**Considerations:**\n",
+                "* Bubble size represents Total Profit magnitude.\n",
+                "* Color represents Region for quick geographic grouping.\n",
+                "* Useful for identifying profitable locations and regional performance clusters.\n",
+                "* Overlapping bubbles may obscure smaller values in dense areas.\n",
+                "\n",
+                "---\n",
+                "\n",
+                "**📖 How to Read This Visual**\n",
+                "* Each bubble = one geographic cluster (by region)\n",
+                "* Bubble size = Total Profit at that location\n",
+                "* Bubble color = Region grouping\n",
+                "* Larger, darker bubbles = high-profit regional hubs\n",
+                "* Compare bubble sizes within and across regions\n",
+                "\n",
+                "💡 Tip: Compare same-colored bubbles across the map to see which locations within a region are most profitable."
+              ]
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 11,
+            "width": 4,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "80f0c58b",
+            "multilineTextboxSpec": {
+              "lines": [
+                "---\n",
+                "\n",
+                "⚠️ **Non-native visuals not shown:**\n",
+                "\n",
+                "* **Grid-based/Polygon-based Heatmap**— Not natively supported. "
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 19,
+            "width": 12,
+            "height": 2
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#F5F7FA",
+        "dark": "#FFFFFF"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#FEFFFF"
+      },
+      "widgetBorderColor": {
+        "light": "#1F2D5D"
+      },
+      "fontColor": {
+        "light": "#1F2D5D",
+        "dark": "#000000"
+      },
+      "selectionColor": {
+        "light": "#1F2D5D",
+        "dark": "#8ACAFF"
+      },
+      "visualizationColors": [
+        "#1F2D5D",
+        "#25BCCC",
+        "#A1CC39",
+        "#BAE5EB",
+        "#4A6FA5",
+        "#6DD4E0",
+        "#C8E06B"
+      ],
+      "widgetHeaderAlignment": "LEFT",
+      "fontFamily": "Montserrat",
+      "widgetPadding": 12,
+      "widgetMargin": 8,
+      "widgetCornerRadius": 4,
+      "widgetShadow": 0,
+      "continuousGradient": {
+        "lightMode": {
+          "customSequential": {
+            "start": "#BAE5EB",
+            "end": "#25BCCC"
+          }
+        },
+        "darkMode": {
+          "customSequential": {
+            "start": "#BAE5EB",
+            "end": "#25BCCC"
+          }
+        }
+      },
+      "fontSettings": {
+        "base": {
+          "fontFamily": "Montserrat",
+          "fontColor": {
+            "light": "#1F2D5D",
+            "dark": "#000000"
+          },
+          "fontSize": 12
+        },
+        "widgetTitle": {
+          "fontFamily": "Montserrat",
+          "fontColor": {
+            "light": "#1F2D5D"
+          },
+          "fontSize": 14,
+          "fontWeight": 700
+        },
+        "widgetDescription": {
+          "fontFamily": "Poppins",
+          "fontColor": {
+            "light": "#1F2D5D"
+          }
+        },
+        "fieldTitle": {
+          "fontFamily": "Poppins",
+          "fontColor": {
+            "light": "#1F2D5D"
+          }
+        },
+        "fieldValue": {
+          "fontFamily": "Poppins",
+          "fontColor": {
+            "light": "#1F2D5D"
+          }
+        }
+      },
+      "gridLineColor": {
+        "light": "#E8F7F9"
+      },
+      "axisLineColor": {
+        "light": "#BAE5EB"
+      }
+    },
+    "applyModeEnabled": false
+  }
+}

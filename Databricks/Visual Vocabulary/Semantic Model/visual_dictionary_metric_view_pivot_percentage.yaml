@@ -1,0 +1,57 @@
+version: 1.1
+
+source: |-
+  SELECT
+    ch.ChannelName AS Channel,
+    cs.CustomerSegment AS `Customer Segment`,
+    p.Category,
+    SUM(f.Sales) * 1.0 / SUM(SUM(f.Sales)) OVER () AS `Sales Pct`
+  FROM
+    read_files(
+      '/Volumes/workspace_7474650817470517/default/visual_dictionary/FactSales.csv',
+      format => 'csv',
+      header => true,
+      inferSchema => true
+    ) f
+      JOIN read_files(
+        '/Volumes/workspace_7474650817470517/default/visual_dictionary/DimChannel.csv',
+        format => 'csv',
+        header => true,
+        inferSchema => true
+      ) ch
+        ON f.ChannelKey = ch.ChannelKey
+      JOIN read_files(
+        '/Volumes/workspace_7474650817470517/default/visual_dictionary/DimCustomerSegment.csv',
+        format => 'csv',
+        header => true,
+        inferSchema => true
+      ) cs
+        ON f.CustomerSegmentKey = cs.CustomerSegmentKey
+      JOIN read_files(
+        '/Volumes/workspace_7474650817470517/default/visual_dictionary/DimProduct.csv',
+        format => 'csv',
+        header => true,
+        inferSchema => true
+      ) p
+        ON f.ProductKey = p.ProductKey
+  GROUP BY
+    ch.ChannelName,
+    cs.CustomerSegment,
+    p.Category
+  ORDER BY
+    ch.ChannelName,
+    cs.CustomerSegment,
+    p.Category
+
+dimensions:
+  - name: Channel
+    expr: '`Channel`'
+
+  - name: Customer Segment
+    expr: '`Customer Segment`'
+
+  - name: Category
+    expr: '`Category`'
+
+  - name: Sales Pct
+    expr: '`Sales Pct`'

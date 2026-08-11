@@ -1,0 +1,57 @@
+version: 1.1
+
+source: |-
+  WITH city_avg AS (
+    SELECT
+      s.City AS City,
+      AVG(f.Sales) AS AvgSales
+    FROM
+      read_files(
+        '/Volumes/workspace_7474650817470517/default/visual_dictionary/FactSales.csv',
+        format => 'csv',
+        header => true,
+        inferSchema => true
+      ) f
+        JOIN read_files(
+          '/Volumes/workspace_7474650817470517/default/visual_dictionary/DimStore.csv',
+          format => 'csv',
+          header => true,
+          inferSchema => true
+        ) s
+          ON f.StoreKey = s.StoreKey
+    GROUP BY
+      s.City
+  ),
+  stats AS (
+    SELECT
+      AVG(AvgSales) AS mean_val,
+      STDDEV(AvgSales) AS sd_val
+    FROM
+      city_avg
+  )
+  SELECT
+    c.City,
+    c.AvgSales,
+    s.mean_val,
+    s.mean_val + 2 * s.sd_val AS upper_limit,
+    s.mean_val - 2 * s.sd_val AS lower_limit
+  FROM
+    city_avg c CROSS JOIN stats s
+  ORDER BY
+    c.City
+
+dimensions:
+  - name: City
+    expr: '`City`'
+
+  - name: AvgSales
+    expr: '`AvgSales`'
+
+  - name: mean_val
+    expr: '`mean_val`'
+
+  - name: upper_limit
+    expr: '`upper_limit`'
+
+  - name: lower_limit
+    expr: '`lower_limit`'
