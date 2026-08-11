@@ -1,0 +1,17 @@
+StoreKey,GeoKey,StoreName,Region,City,Province,Latitude,Longitude,StoreType,StoreSize
+1,101,Manila Store,North,Manila,Metro Manila,14.5995,120.9842,Flagship,Large
+2,102,Quezon City Store,North,Quezon City,Metro Manila,14.676,121.0437,Mall Store,Medium
+3,103,Dasmarinas Store,North,Dasmarinas,Cavite,14.3294,120.9367,Community Store,Medium
+4,104,Angeles City Store,North,Angeles City,Pampanga,15.145,120.5887,Outlet,Small
+5,201,Cebu City Store,South,Cebu City,Cebu,10.3157,123.8854,Flagship,Small
+6,202,Bacolod Store,South,Bacolod,Negros Occidental,10.6765,122.9509,Mall Store,Medium
+7,203,Iloilo City Store,South,Iloilo City,Iloilo,10.7202,122.5621,Community Store,Large
+8,204,Puerto Princesa Store,South,Puerto Princesa,Palawan,9.7392,118.7353,Outlet,Large
+9,301,Davao City Store,East,Davao City,Davao del Sur,7.1907,125.4553,Flagship,Large
+10,302,Cagayan de Oro Store,East,Cagayan de Oro,Misamis Oriental,8.4542,124.6319,Mall Store,Medium
+11,303,General Santos Store,East,General Santos,South Cotabato,6.1164,125.1716,Community Store,Medium
+12,304,Butuan Store,East,Butuan,Agusan del Norte,8.9475,125.5406,Outlet,Small
+13,401,Balanga Store,West,Balanga,Bataan,14.676,120.5365,Flagship,Small
+14,402,Olongapo Store,West,Olongapo,Zambales,14.8386,120.2842,Mall Store,Medium
+15,403,San Fernando Store,West,San Fernando,La Union,16.6159,120.3166,Community Store,Large
+16,404,Dagupan Store,West,Dagupan,Pangasinan,16.0431,120.3333,Outlet,Large
