@@ -71,3 +71,21 @@ Each chart includes:
 3. Review each visual to understand its recommended use cases, strengths, limitations, and design considerations.
 4. Use the guide as a practical reference when selecting, designing, or reviewing visuals for your Power BI reports and dashboards.
 
+## 📞 Work With LENA
+
+LENA can help define and deliver an approach aligned with your business goals.
+
+**Start a conversation:**
+
+- **Website:** [https://lena.com.ph/](https://lena.com.ph/)
+- **Services:** [https://lena.com.ph/data-solutions/](https://lena.com.ph/data-solutions/)
+- **Email:** [contact@lena.com.ph](mailto:contact@lena.com.ph)
+
+---
+
+<p align="center">
+  <strong>Lately, Everything Needs Analytics.</strong>
+  <br />
+  Helping organizations create meaningful impact through data and digital technologies.
+</p>
+
