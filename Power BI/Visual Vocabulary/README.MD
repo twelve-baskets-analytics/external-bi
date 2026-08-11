@@ -15,7 +15,7 @@ The visual patterns featured in this guide address **approximately 90% of the re
 
 Whether you're beginning your Power BI journey or leading enterprise-scale analytics initiatives, the **Power BI Visual Vocabulary** serves as a trusted resource for designing dashboards that are intuitive, effective, and aligned with industry best practices.
 
-![Preview](https://github.com/user-attachments/assets/)  
+![Preview](https://github.com/user-attachments/assets/fd994065-8584-456d-87c6-69bcb65ebf31)  
 
 ---
 
@@ -28,7 +28,7 @@ You can view and interact with the live Power BI dashboard here:
 
 ## 🎬 Demo Video  
 
-https://github.com/user-attachments/assets/
+https://github.com/user-attachments/assets/25b1e689-1266-4f5c-9904-4ece91ac778a
 
 ---
 
